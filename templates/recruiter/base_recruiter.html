@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recruiter Showcase{% endblock %} - MSEC IT Academic Analytics</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Official MSEC Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .recruiter-demo-ribbon {
+            background: linear-gradient(90deg, rgba(11, 26, 48, 0.06) 0%, rgba(242, 88, 34, 0.09) 100%);
+            border: 1px solid rgba(242, 88, 34, 0.25);
+            border-left: 4px solid var(--msec-orange);
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin-bottom: 18px;
+            font-size: 0.82rem;
+            color: var(--msec-navy);
+        }
+        .grade-pill {
+            display: inline-block;
+            min-width: 34px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.74rem;
+            color: #fff;
+            text-align: center;
+        }
+        .doc-section-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            scroll-margin-top: 20px;
+        }
+        .doc-section-title {
+            color: var(--msec-navy);
+            font-weight: 800;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .doc-section-num {
+            background: var(--msec-orange);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 4px;
+        }
+        .screenshot-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .screenshot-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        .screenshot-thumb-wrap {
+            position: relative;
+            background: #0b1a30;
+            aspect-ratio: 16 / 10;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .screenshot-thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            transition: transform 0.25s ease;
+        }
+        .screenshot-thumb-wrap:hover img {
+            transform: scale(1.03);
+        }
+        .arch-diagram-box {
+            background: #0b1a30;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 18px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body class="msec-portal-body">
+    <div id="topProgressBar"></div>
+
+    <!-- 1. OFFICIAL COLLEGE BANNER -->
+    <header class="msec-banner-header" role="banner">
+        <div class="msec-banner-container">
+            <img src="{{ url_for('static', filename='images/msec_nav_banner.png') }}"
+                 alt="Mohamed Sathak Engineering College - Autonomous Institution, Kilakarai"
+                 class="msec-banner-image">
+        </div>
+    </header>
+
+    <!-- 2. TOP HORIZONTAL UTILITY STRIP -->
+    <div class="msec-top-utility-bar">
+        <div class="utility-left">
+            <button class="mobile-nav-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="dept-title-text">
+                <i class="fa-solid fa-graduation-cap text-orange me-2"></i>DEPARTMENT OF INFORMATION TECHNOLOGY
+            </div>
+        </div>
+        <div class="utility-right">
+            <div class="user-pill-badge">
+                <i class="fa-solid fa-briefcase text-orange me-1"></i>
+                <span class="user-display-name">Recruiter Showcase</span>
+                <span class="badge-role-tag">READ-ONLY DEMO</span>
+            </div>
+            <a href="{{ url_for('recruiter.exit_demo') }}" class="btn-campus-exit" title="Return to Main Login Page">
+                <i class="fa-solid fa-arrow-left me-1"></i> RETURN TO LOGIN
+            </a>
+        </div>
+    </div>
+
+    <!-- 3. MAIN PORTAL WRAPPER -->
+    <div class="portal-main-container">
+        <aside class="portal-left-sidebar" id="portalSidebar">
+            <nav class="sidebar-nav" aria-label="Recruiter Navigation">
+                <ul class="sidebar-menu-list">
+                    <li>
+                        <a href="{{ url_for('recruiter.overview') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.overview' %}active{% endif %}">
+                            <i class="fa-solid fa-compass me-2"></i> OVERVIEW
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.dashboard') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.dashboard' %}active{% endif %}">
+                            <i class="fa-solid fa-chart-pie me-2"></i> DASHBOARD
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.students') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.students' %}active{% endif %}">
+                            <i class="fa-solid fa-users me-2"></i> STUDENTS
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.attendance') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.attendance' %}active{% endif %}">
+                            <i class="fa-solid fa-calendar-check me-2"></i> ATTENDANCE
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.marks') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.marks' %}active{% endif %}">
+                            <i class="fa-solid fa-award me-2"></i> MARKS &amp; PERFORMANCE
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.timetable') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.timetable' %}active{% endif %}">
+                            <i class="fa-solid fa-calendar-days me-2"></i> TIMETABLE
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.faculty') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.faculty' %}active{% endif %}">
+                            <i class="fa-solid fa-chalkboard-user me-2"></i> FACULTY
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.excel_demo') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.excel_demo' %}active{% endif %}">
+                            <i class="fa-solid fa-file-excel me-2 text-warning"></i> EXCEL DEMO
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('recruiter.documentation') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.documentation' %}active{% endif %}">
+                            <i class="fa-solid fa-book-open me-2"></i> DOCUMENTATION
+                        </a>
+                    </li>
+                    <li class="pt-2 border-top mt-1">
+                        <a href="{{ url_for('recruiter.exit_demo') }}" class="sidebar-link-btn" style="background-color: #1e293b;">
+                            <i class="fa-solid fa-right-from-bracket me-2 text-orange"></i> MAIN LOGIN PAGE
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-bottom-badge">
+                <div class="badge-accred"><i class="fa-solid fa-shield-halved text-orange me-1"></i> SANDBOX DEMO</div>
+                <div class="badge-code">NBA &amp; NAAC A+ • TNEA 5907</div>
+            </div>
+        </aside>
+
+        <main class="portal-right-content">
+            <div class="recruiter-demo-ribbon d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                    <i class="fa-solid fa-lock text-orange me-2"></i>
+                    <strong>Recruiter Showcase Mode (Read-Only Sandbox):</strong>
+                    All students, faculty, marks, and attendance metrics below use an isolated <strong>fictional dataset</strong>. No production database records or credentials are accessible.
+                </div>
+                <a href="{{ url_for('recruiter.documentation') }}#screenshots" class="btn btn-sm btn-outline-navy fs-8 py-1 px-2">
+                    <i class="fa-solid fa-images me-1"></i> App Screenshots
+                </a>
+            </div>
+
+            <div class="breadcrumb-wrapper">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-custom">
+                        <li class="breadcrumb-item"><a href="{{ url_for('recruiter.overview') }}"><i class="fa-solid fa-compass me-1"></i> Recruiter Showcase</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{% block breadcrumb %}Overview{% endblock %}</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <div class="portal-inner-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,365 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Interactive Dashboard - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-chart-pie me-2 text-orange"></i> Academic Analytics Demo Dashboard</h1>
+        <div class="page-subtitle">Read-only department intelligence powered by isolated fictional cohort data</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('recruiter.students') }}" class="btn btn-sm btn-outline-navy"><i class="fa-solid fa-users me-1"></i> Explore Students</a>
+        <a href="{{ url_for('recruiter.excel_demo') }}" class="btn btn-sm btn-msec"><i class="fa-solid fa-file-excel me-1"></i> Try Excel Demo</a>
+    </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Total Students</span>
+                <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+            </div>
+            <div class="kpi-value" id="recKpiStudents">{{ summary.kpis.total_students }}</div>
+            <div class="kpi-subtext">Fictional Demo Cohort</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Faculty Count</span>
+                <div class="kpi-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+            </div>
+            <div class="kpi-value" id="recKpiFaculty">{{ summary.kpis.total_faculty }}</div>
+            <div class="kpi-subtext">Active Teaching Staff</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Active Subjects</span>
+                <div class="kpi-icon icon-orange"><i class="fa-solid fa-book-open"></i></div>
+            </div>
+            <div class="kpi-value" id="recKpiSubjects">{{ summary.kpis.active_subjects }}</div>
+            <div class="kpi-subtext">Semester 5 IT Curriculum</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Class Average</span>
+                <div class="kpi-icon icon-green"><i class="fa-solid fa-award"></i></div>
+            </div>
+            <div class="kpi-value text-teal" id="recKpiAvg">{{ summary.kpis.class_average }}%</div>
+            <div class="kpi-subtext">Pass Rate: {{ summary.kpis.pass_rate }}% • Avg GPA {{ summary.kpis.avg_gpa }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Avg Attendance</span>
+                <div class="kpi-icon icon-orange"><i class="fa-solid fa-calendar-check"></i></div>
+            </div>
+            <div class="kpi-value">{{ summary.kpis.avg_attendance }}%</div>
+            <div class="kpi-subtext">{{ summary.kpis.above_75_count }} Students &ge; 75%</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Attendance Shortage</span>
+                <div class="kpi-icon icon-coral"><i class="fa-solid fa-user-xmark"></i></div>
+            </div>
+            <div class="kpi-value text-coral">{{ summary.kpis.below_75_count }}</div>
+            <div class="kpi-subtext">Below 75% Statutory Cutoff</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">At-Risk Students</span>
+                <div class="kpi-icon icon-coral"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="kpi-value text-coral">{{ summary.kpis.at_risk_count }}</div>
+            <div class="kpi-subtext">Flagged for Mentoring</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">O &amp; A+ Achievers</span>
+                <div class="kpi-icon icon-green"><i class="fa-solid fa-trophy"></i></div>
+            </div>
+            <div class="kpi-value text-teal">{{ summary.grade_distribution['O'] + summary.grade_distribution['A+'] }}</div>
+            <div class="kpi-subtext">Subject Grades &ge; 80%</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 1: SUBJECT PERFORMANCE & ATTENDANCE OVERVIEW -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-column me-2 text-orange"></i> Subject-Wise Average Performance &amp; Attendance</h3>
+            </div>
+            <div style="height: 310px;">
+                <canvas id="recSubjectPerfChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-pie me-2 text-teal"></i> Attendance Overview</h3>
+            </div>
+            <div style="height: 310px;">
+                <canvas id="recAttendancePieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 2: GRADE DISTRIBUTION & ASSESSMENT PROGRESSION -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-award me-2 text-navy"></i> 6-Grade Distribution (O to RA)</h3>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="recGradeDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-line me-2 text-orange"></i> Assessment Progression (IA-1 vs IA-2 vs Model)</h3>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="recExamTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TABLES: TOP PERFORMERS & AT-RISK STUDENT ANALYTICS -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="custom-table-card p-4 h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-trophy me-2 text-orange"></i> Top Performing Students</h3>
+                <a href="{{ url_for('recruiter.students') }}" class="btn btn-sm btn-outline-navy fs-8">Full Roster</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Demo Reg No</th>
+                            <th>Name</th>
+                            <th>Attendance</th>
+                            <th>Avg Marks</th>
+                            <th>GPA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in summary.top_performers %}
+                        <tr>
+                            <td class="font-monospace fw-bold">{{ s.regno }}</td>
+                            <td class="fw-semibold">{{ s.name }}</td>
+                            <td>{{ s.attendance_pct }}%</td>
+                            <td class="fw-bold text-teal">{{ s.avg_marks }}%</td>
+                            <td><span class="badge bg-success">{{ s.gpa }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="custom-table-card p-4 h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-triangle-exclamation me-2 text-coral"></i> At-Risk Student Analytics</h3>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ summary.at_risk_students|length }} Flagged</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Demo Reg No</th>
+                            <th>Name</th>
+                            <th>Attendance</th>
+                            <th>Avg Marks</th>
+                            <th>Risk Indicator</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in summary.at_risk_students %}
+                        <tr>
+                            <td class="font-monospace fw-bold">{{ s.regno }}</td>
+                            <td class="fw-semibold">{{ s.name }}</td>
+                            <td class="{% if s.is_low_attendance %}text-coral fw-bold{% endif %}">{{ s.attendance_pct }}%</td>
+                            <td class="{% if s.is_low_marks %}text-coral fw-bold{% endif %}">{{ s.avg_marks }}%</td>
+                            <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle">{{ s.risk_reason }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const res = await fetch("{{ url_for('recruiter.api_dashboard') }}");
+    const data = await res.json();
+    const subs = data.subject_analytics || [];
+    const labels = subs.map(s => s.short_name);
+
+    // 1. Subject Performance & Attendance Bar Chart
+    new Chart(document.getElementById('recSubjectPerfChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Avg Marks (%)',
+                    data: subs.map(s => s.avg_marks),
+                    backgroundColor: '#f25822',
+                    borderColor: '#e04713',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    maxBarThickness: 30
+                },
+                {
+                    label: 'Avg Attendance (%)',
+                    data: subs.map(s => s.avg_attendance),
+                    backgroundColor: '#0b1a30',
+                    borderColor: '#071322',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    maxBarThickness: 30
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true } },
+                tooltip: {
+                    backgroundColor: '#131d3b',
+                    borderColor: '#f25822',
+                    borderWidth: 1,
+                    padding: 10,
+                    cornerRadius: 6,
+                    callbacks: {
+                        title: (items) => {
+                            const idx = items[0].dataIndex;
+                            return `${subs[idx].subject_name} (${subs[idx].subject_code})`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { ticks: { autoSkip: false, maxRotation: 0, font: { weight: '600', size: 11 } } },
+                y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }
+            }
+        }
+    });
+
+    // 2. Attendance Overview Doughnut
+    const attDist = data.attendance_distribution || {};
+    new Chart(document.getElementById('recAttendancePieChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Below 75% (Shortage)', '75% – 85% (Watchlist)', 'Above 85% (Good)'],
+            datasets: [{
+                data: [attDist.below_75 || 0, attDist.between_75_85 || 0, attDist.above_85 || 0],
+                backgroundColor: ['#f43f5e', '#f59e0b', '#047857'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } }
+        }
+    });
+
+    // 3. 6-Grade Distribution Doughnut
+    const g = data.grade_distribution || {};
+    new Chart(document.getElementById('recGradeDistChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['O (>=90%)', 'A+ (80-89%)', 'A (70-79%)', 'B+ (60-69%)', 'B (50-59%)', 'RA (<50%)'],
+            datasets: [{
+                data: [g['O'] || 0, g['A+'] || 0, g['A'] || 0, g['B+'] || 0, g['B'] || 0, g['RA'] || 0],
+                backgroundColor: ['#16a34a', '#2563eb', '#0284c7', '#d97706', '#ca8a04', '#dc2626'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '60%',
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 10, font: { size: 11 } } } }
+        }
+    });
+
+    // 4. IA-1 vs IA-2 vs Model Line Chart
+    new Chart(document.getElementById('recExamTrendChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'IA-1 Avg (%)',
+                    data: subs.map(s => s.ia1_avg),
+                    borderColor: '#0284c7',
+                    backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: 'IA-2 Avg (%)',
+                    data: subs.map(s => s.ia2_avg),
+                    borderColor: '#f25822',
+                    backgroundColor: 'rgba(242, 88, 34, 0.1)',
+                    tension: 0.3,
+                    fill: false
+                },
+                {
+                    label: 'Model Exam Avg (%)',
+                    data: subs.map(s => s.model_avg),
+                    borderColor: '#16a34a',
+                    backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top', labels: { usePointStyle: true } } },
+            scales: {
+                x: { ticks: { font: { weight: '600', size: 11 } } },
+                y: { min: 40, max: 100, ticks: { callback: v => v + '%' } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block title %}Student Analytics & Academic Record - HOD Panel{% endblock %}
+{% block breadcrumb %}Student Academic Profile{% endblock %}
+
+{% block content %}
+<!-- STUDENT PROFILE HEADER -->
+<div class="profile-header-card d-flex align-items-center gap-4">
+    <div class="profile-avatar">
+        <i class="fa-solid fa-user-graduate"></i>
+    </div>
+    <div class="profile-info flex-grow-1">
+        <h2 id="hodStName">Loading Student Record...</h2>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            <span class="profile-meta-tag"><i class="fa-solid fa-id-card me-1 text-warning"></i> Reg No: <strong id="hodStRegNo">--</strong></span>
+            <span class="profile-meta-tag"><i class="fa-solid fa-building-columns me-1 text-info"></i> Department: <strong id="hodStDept">Information Technology</strong></span>
+            <span class="profile-meta-tag"><i class="fa-solid fa-calendar me-1 text-success"></i> Year: <strong id="hodStYear">--</strong></span>
+            <span class="profile-meta-tag"><i class="fa-solid fa-layer-group me-1 text-danger"></i> Semester: <strong id="hodStSem">--</strong></span>
+            <span class="profile-meta-tag"><i class="fa-solid fa-envelope me-1"></i> Email: <strong id="hodStEmail">--</strong></span>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-warning text-dark fw-semibold btn-sm px-3 shadow-sm" onclick="openEditCurrentStudentModal()">
+            <i class="fa-solid fa-pen-to-square me-1"></i> Edit Student
+        </button>
+        <a href="{{ url_for('hod.students_page') }}" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-arrow-left me-1"></i> Back to Directory</a>
+    </div>
+</div>
+
+<!-- ACADEMIC SUMMARY CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2-4 col-sm-6">
+        <div class="kpi-card text-center p-3">
+            <span class="kpi-title d-block mb-1">Overall Attendance</span>
+            <div class="kpi-value text-teal" id="hodStAtt">--%</div>
+            <div class="kpi-subtext">Presence Ratio</div>
+        </div>
+    </div>
+    <div class="col-md-2-4 col-sm-6">
+        <div class="kpi-card text-center p-3">
+            <span class="kpi-title d-block mb-1">Average Marks</span>
+            <div class="kpi-value text-navy" id="hodStAvgMarks">--%</div>
+            <div class="kpi-subtext">Internal Average</div>
+        </div>
+    </div>
+    <div class="col-md-2-4 col-sm-6">
+        <div class="kpi-card text-center p-3">
+            <span class="kpi-title d-block mb-1">Highest Mark</span>
+            <div class="kpi-value text-green" id="hodStHighMark">--%</div>
+            <div class="kpi-subtext">Top Score</div>
+        </div>
+    </div>
+    <div class="col-md-2-4 col-sm-6">
+        <div class="kpi-card text-center p-3">
+            <span class="kpi-title d-block mb-1">Passed Subjects</span>
+            <div class="kpi-value text-teal" id="hodStPassCount">--</div>
+            <div class="kpi-subtext">Cleared Courses</div>
+        </div>
+    </div>
+    <div class="col-md-2-4 col-sm-6">
+        <div class="kpi-card text-center p-3">
+            <span class="kpi-title d-block mb-1">Academic Risk Status</span>
+            <div class="kpi-value kpi-text-value text-maroon mt-1" id="hodStStanding">--</div>
+            <div class="kpi-subtext">HOD Oversight</div>
+        </div>
+    </div>
+</div>
+
+<!-- PERFORMANCE ANALYSIS CHARTS (1 CHART) -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-12">
+        <div class="analytics-card">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-bar me-2 text-teal"></i> Subject-Wise Marks Bar Chart</h3>
+            </div>
+            <div style="height: 300px;">
+                <canvas id="hodStuMarksBarChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MARKS BREAKDOWN TABLE -->
+<div class="custom-table-card p-4 mb-4">
+    <h3 class="h5 fw-bold text-navy mb-3"><i class="fa-solid fa-file-lines me-2 text-maroon"></i> Subject Internal 1 Marks Breakdown</h3>
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Subject Name</th>
+                    <th>Semester</th>
+                    <th>Faculty</th>
+                    <th>Internal 1</th>
+                    <th>Total Score</th>
+                    <th>Grade</th>
+                </tr>
+            </thead>
+            <tbody id="hodMarksTableBody">
+                <tr><td colspan="7" class="text-center py-4 text-muted">Loading academic records...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const studentId = {{ student_id }};
+
+    async function loadHodStudentDetail() {
+        try {
+            const res = await fetch(`/hod/api/student/${studentId}`);
+            const data = await res.json();
+            const p = data.profile || {};
+            const att = data.attendance || {};
+            const subjects = data.subjects || [];
+
+            // Header Info
+            document.getElementById('hodStName').innerText = p.name || 'Student';
+            document.getElementById('hodStRegNo').innerText = p.regno || '--';
+            document.getElementById('hodStDept').innerText = p.department || 'Information Technology';
+            document.getElementById('hodStYear').innerText = `Year ${p.year || 1}`;
+            document.getElementById('hodStSem').innerText = `Semester ${subjects[0]?.semester || 4}`;
+            document.getElementById('hodStEmail').innerText = p.email || '--';
+
+            // Summary Cards
+            document.getElementById('hodStAtt').innerText = `${att.attendance_percentage || 0}%`;
+            document.getElementById('hodStAvgMarks').innerText = `${data.overall_average || 0}%`;
+            document.getElementById('hodStHighMark').innerText = `${data.highest_mark || 0}%`;
+            document.getElementById('hodStPassCount').innerText = `${data.passed_subjects || 0} / ${subjects.length}`;
+            
+            const avg = data.overall_average || 0;
+            const attPct = att.attendance_percentage || 0;
+            const status = (attPct < 75 || avg < 50) ? 'At-Risk Student' : 'Normal Standing';
+            document.getElementById('hodStStanding').innerText = status;
+
+            // Render Table (Only Internal 1)
+            const tbody = document.getElementById('hodMarksTableBody');
+            tbody.innerHTML = subjects.map(s => {
+                const pct = s.percentage;
+                const grade = pct >= 90 ? 'O' : (pct >= 80 ? 'A+' : (pct >= 70 ? 'A' : (pct >= 60 ? 'B+' : (pct >= 50 ? 'B' : 'RA'))));
+
+                const shortN = s.short_name || (window.getSubjectShortName ? window.getSubjectShortName(s.subject_name) : s.subject_name);
+
+                return `
+                    <tr>
+                        <td class="font-monospace fw-bold">${s.subject_code}</td>
+                        <td class="fw-semibold">
+                            <span class="fw-bold text-navy">${shortN}</span>
+                            <div class="text-muted smaller">${s.subject_name}</div>
+                        </td>
+                        <td>Sem ${s.semester}</td>
+                        <td>${s.staff_name || 'Faculty'}</td>
+                        <td>${s.marks_obtained !== null && s.marks_obtained !== undefined ? `${s.marks_obtained}/100` : '<span class="badge bg-danger-subtle text-danger">Absent</span>'}</td>
+                        <td class="fw-bold text-navy">${pct}%</td>
+                        <td><span class="badge-status ${pct >= 50 ? 'badge-normal' : 'badge-at-risk'}">${grade}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Chart 1: Subject-Wise Marks Bar Chart
+            const subShortLabels = subjects.map(s => s.short_name || (window.getSubjectShortName ? window.getSubjectShortName(s.subject_name) : s.subject_name));
+            const subFullNames = subjects.map(s => s.subject_name);
+            const subMarks = subjects.map(s => s.percentage);
+
+            new Chart(document.getElementById('hodStuMarksBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: subShortLabels,
+                    datasets: [{
+                        label: 'Internal 1 Marks Obtained (%)',
+                        data: subMarks,
+                        backgroundColor: '#002147',
+                        borderRadius: 6,
+                        barPercentage: 0.45,
+                        categoryPercentage: 0.65
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: function(items) {
+                                    if (!items.length) return '';
+                                    const idx = items[0].dataIndex;
+                                    return subFullNames[idx] || subShortLabels[idx];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                minRotation: 0,
+                                font: { weight: '600', size: 11 }
+                            }
+                        },
+                        y: { min: 0, max: 100 }
+                    }
+                }
+            });
+
+        } catch (e) {
+            console.error('Error loading HOD student detail:', e);
+        }
+    }
+
+    let currentStudentObj = null;
+    let editModalInstance = null;
+
+    function openEditCurrentStudentModal() {
+        if (!currentStudentObj) return;
+        document.getElementById('curStRegNo').value = currentStudentObj.regno || '';
+        document.getElementById('curStName').value = currentStudentObj.name || '';
+        document.getElementById('curStDept').value = currentStudentObj.department || 'Information Technology';
+        document.getElementById('curStYear').value = currentStudentObj.year || 'Third year';
+        document.getElementById('curStSection').value = currentStudentObj.section || 'A';
+        document.getElementById('curStEmail').value = currentStudentObj.email || '';
+        document.getElementById('curStPhone').value = currentStudentObj.phone || '';
+
+        if (!editModalInstance) {
+            editModalInstance = new bootstrap.Modal(document.getElementById('editCurrentStudentModal'));
+        }
+        editModalInstance.show();
+    }
+
+    async function handleSaveCurrentStudent(event) {
+        event.preventDefault();
+        if (!currentStudentObj) return;
+        const btn = document.getElementById('saveCurStBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
+
+        const payload = {
+            regno: document.getElementById('curStRegNo').value.trim(),
+            name: document.getElementById('curStName').value.trim(),
+            department: document.getElementById('curStDept').value.trim(),
+            year: document.getElementById('curStYear').value,
+            section: document.getElementById('curStSection').value.trim(),
+            email: document.getElementById('curStEmail').value.trim(),
+            phone: document.getElementById('curStPhone').value.trim()
+        };
+
+        // Optimistic UI updates
+        document.getElementById('hodStName').innerText = payload.name;
+        document.getElementById('hodStDept').innerText = payload.department;
+        document.getElementById('hodStYear').innerText = payload.year;
+        document.getElementById('hodStEmail').innerText = payload.email;
+        currentStudentObj = { ...currentStudentObj, ...payload };
+
+        if (editModalInstance) editModalInstance.hide();
+
+        try {
+            const res = await fetch(`/hod/api/student/${currentStudentObj.studentid}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                alert(`Error: ${data.error || 'Failed to save student record.'}`);
+            }
+        } catch (e) {
+            console.error('Error saving student profile:', e);
+            alert('Network error while saving changes.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Save Changes';
+        }
+    }
+
+    // Capture student object on load
+    const originalLoadHodStudentDetail = loadHodStudentDetail;
+    loadHodStudentDetail = async function() {
+        await originalLoadHodStudentDetail();
+        try {
+            const pathParts = window.location.pathname.split('/');
+            const stId = pathParts[pathParts.length - 1];
+            const res = await fetch(`/api/student/${stId}/details`);
+            if (res.ok) {
+                const d = await res.json();
+                currentStudentObj = d.profile || {};
+            }
+        } catch (err) {
+            console.error('Failed to cache current student profile:', err);
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', loadHodStudentDetail);
+</script>
+
+<!-- EDIT STUDENT MODAL -->
+<div class="modal fade" id="editCurrentStudentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-navy text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-pen text-warning me-2"></i> Edit Student Profile</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editCurrentStudentForm" onsubmit="handleSaveCurrentStudent(event)">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-8">Register Number</label>
+                        <input type="text" id="curStRegNo" class="form-control font-monospace" required readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-8">Student Full Name</label>
+                        <input type="text" id="curStName" class="form-control" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold fs-8">Department</label>
+                            <input type="text" id="curStDept" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold fs-8">Year of Study</label>
+                            <select id="curStYear" class="form-select">
+                                <option value="First year">First year</option>
+                                <option value="Second year">Second year</option>
+                                <option value="Third year">Third year</option>
+                                <option value="Fourth year">Fourth year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold fs-8">Section</label>
+                            <input type="text" id="curStSection" class="form-control" placeholder="A, B, or C">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold fs-8">Contact Phone</label>
+                            <input type="text" id="curStPhone" class="form-control" placeholder="+91 ...">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold fs-8">Email Address</label>
+                        <input type="email" id="curStEmail" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" id="saveCurStBtn" class="btn btn-warning text-dark fw-bold px-4">
+                        <i class="fa-solid fa-check me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .col-md-2-4 { flex: 0 0 auto; width: 20%; }
+    @media (max-width: 992px) { .col-md-2-4 { width: 50%; } }
+</style>
+{% endblock %}

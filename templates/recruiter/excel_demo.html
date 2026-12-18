@@ -1,0 +1,199 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Excel Ingestion Demo - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Excel Ingestion Demo{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-file-excel me-2 text-orange"></i> Excel &amp; CSV Ingestion Sandbox</h1>
+        <div class="page-subtitle">Demonstrates spreadsheet parsing, magic-byte security checks, row validation, and review without writing to any database</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('recruiter.api_excel_demo_sample_template') }}" class="btn btn-sm btn-outline-navy fw-bold">
+            <i class="fa-solid fa-download me-1"></i> Download Sample .xlsx
+        </a>
+        <button type="button" class="btn btn-sm btn-msec" onclick="runBuiltinSample()">
+            <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Run Built-in Validation Demo
+        </button>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="analytics-card h-100 mb-0">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-shield-halved me-2 text-orange"></i> Upload Validation Rules</h3>
+            </div>
+            <ul class="fs-7 text-muted ps-3 mb-3">
+                <li class="mb-2"><strong>Allowed Extensions:</strong> <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code> only.</li>
+                <li class="mb-2"><strong>Magic-Byte Verification:</strong> Verifies OpenXML ZIP signature (<code>PK\x03\x04</code>) / BIFF8 header before parsing.</li>
+                <li class="mb-2"><strong>Size Cap:</strong> Strictly capped at <strong>2 MB</strong> in memory.</li>
+                <li class="mb-2"><strong>Zero Persistence:</strong> Parsed via <code>io.BytesIO</code> in memory; never saved to disk or the production database.</li>
+                <li><strong>Valid Demo Register Nos:</strong> <code>DEMO24IT001</code> – <code>DEMO24IT024</code> &bull; Subjects: <code>CS3591</code>, <code>IT3501</code>, <code>CS3551</code>, <code>AD3501</code>, <code>IT3511</code>, <code>24CSVC08</code>.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="analytics-card h-100 mb-0">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-cloud-arrow-up me-2 text-navy"></i> Upload Spreadsheet for In-Memory Validation</h3>
+            </div>
+            <form id="demoExcelForm" onsubmit="handleDemoUpload(event)">
+                <div class="mb-3">
+                    <label for="demoExcelFile" class="form-label fw-semibold fs-7 text-navy">Select Excel / CSV File (.xlsx, .xls, .csv &bull; Max 2 MB)</label>
+                    <input class="form-control form-control-lg" type="file" id="demoExcelFile" accept=".xlsx,.xls,.csv" required>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-msec" id="btnValidateUpload">
+                        <i class="fa-solid fa-magnifying-glass-chart me-1"></i> Extract &amp; Validate (Dry-Run)
+                    </button>
+                    <button type="button" class="btn btn-outline-navy" onclick="runBuiltinSample()">
+                        <i class="fa-solid fa-play me-1"></i> Load Built-in Mixed Sample (Valid + Errors)
+                    </button>
+                </div>
+            </form>
+            <div id="excelErrorAlert" class="alert alert-danger mt-3 d-none"></div>
+        </div>
+    </div>
+</div>
+
+<!-- VALIDATION REVIEW RESULTS -->
+<div class="custom-table-card p-4 d-none" id="demoPreviewCard">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold text-navy mb-1"><i class="fa-solid fa-list-check me-2 text-orange"></i> Step 2: Extracted Row Review &amp; Validation Summary</h3>
+            <div class="fs-8 text-muted" id="readOnlyNoticeText"></div>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-success px-3 py-2 fs-7" id="demoValidBadge">0 Valid</span>
+            <span class="badge bg-danger px-3 py-2 fs-7" id="demoInvalidBadge">0 Invalid</span>
+        </div>
+    </div>
+
+    <div class="alert alert-warning d-none mb-3 fs-7" id="demoWarningsBox"></div>
+
+    <div class="table-responsive mb-3">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Row</th>
+                    <th>Demo Reg No</th>
+                    <th>Student Name</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Attendance %</th>
+                    <th>Grade</th>
+                    <th>Validation Status</th>
+                </tr>
+            </thead>
+            <tbody id="demoExcelBody"></tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">
+        <span class="fs-7 text-muted"><i class="fa-solid fa-database me-1 text-orange"></i> Production database remains untouched in Recruiter Showcase Mode.</span>
+        <button type="button" class="btn btn-navy" onclick="simulateDryRunCommit()">
+            <i class="fa-solid fa-check-double me-1"></i> Simulate Review Approval (Dry-Run)
+        </button>
+    </div>
+    <div id="dryRunSuccessBanner" class="alert alert-info mt-3 d-none mb-0 fs-7"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let lastValidCount = 0;
+
+async function runBuiltinSample() {
+    document.getElementById('excelErrorAlert').classList.add('d-none');
+    document.getElementById('dryRunSuccessBanner').classList.add('d-none');
+    const res = await fetch("{{ url_for('recruiter.api_excel_demo_sample_preview') }}");
+    const data = await res.json();
+    renderDemoPreview(data);
+}
+
+async function handleDemoUpload(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('demoExcelFile');
+    const errBox = document.getElementById('excelErrorAlert');
+    errBox.classList.add('d-none');
+    document.getElementById('dryRunSuccessBanner').classList.add('d-none');
+
+    if (!fileInput.files.length) return;
+    const file = fileInput.files[0];
+    if (file.size > 2 * 1024 * 1024) {
+        errBox.textContent = 'File exceeds the 2 MB demo upload limit.';
+        errBox.classList.remove('d-none');
+        return;
+    }
+
+    const fd = new FormData();
+    fd.append('file', file);
+
+    const btn = document.getElementById('btnValidateUpload');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Validating...';
+
+    try {
+        const res = await fetch("{{ url_for('recruiter.api_excel_demo_preview') }}", {
+            method: 'POST',
+            body: fd
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            errBox.textContent = (data.errors || ['Validation failed.']).join(' | ');
+            errBox.classList.remove('d-none');
+            document.getElementById('demoPreviewCard').classList.add('d-none');
+        } else {
+            renderDemoPreview(data);
+        }
+    } catch (err) {
+        errBox.textContent = 'Upload failed: ' + err;
+        errBox.classList.remove('d-none');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-magnifying-glass-chart me-1"></i> Extract & Validate (Dry-Run)';
+    }
+}
+
+function renderDemoPreview(data) {
+    document.getElementById('demoPreviewCard').classList.remove('d-none');
+    lastValidCount = data.valid_count || 0;
+    document.getElementById('demoValidBadge').textContent = `${data.valid_count || 0} Valid`;
+    document.getElementById('demoInvalidBadge').textContent = `${data.invalid_count || 0} Invalid`;
+    document.getElementById('readOnlyNoticeText').textContent = data.read_only_notice || '';
+
+    const warnBox = document.getElementById('demoWarningsBox');
+    if (data.errors && data.errors.length) {
+        warnBox.classList.remove('d-none');
+        warnBox.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation me-1"></i> Validation Issues Detected (${data.errors.length}):</strong><ul class="mb-0 mt-1">${data.errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
+    } else {
+        warnBox.classList.add('d-none');
+    }
+
+    document.getElementById('demoExcelBody').innerHTML = (data.preview_rows || []).map(r => `
+        <tr class="${r.is_valid ? '' : 'table-danger'}">
+            <td class="fw-bold">#${r.row_num}</td>
+            <td class="font-monospace">${r.regno}</td>
+            <td>${r.student_name}</td>
+            <td><span class="badge bg-light text-dark border">${r.subject_code}</span> ${r.subject}</td>
+            <td class="fw-bold">${r.marks}</td>
+            <td>${r.attendance}</td>
+            <td><span class="badge ${r.is_valid ? 'bg-navy' : 'bg-danger'}">${r.grade}</span></td>
+            <td>
+                ${r.is_valid
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-check me-1"></i>Valid</span>'
+                    : `<span class="text-danger fs-8 fw-semibold">${r.errors.join('; ')}</span>`}
+            </td>
+        </tr>
+    `).join('');
+}
+
+function simulateDryRunCommit() {
+    const banner = document.getElementById('dryRunSuccessBanner');
+    banner.classList.remove('d-none');
+    banner.innerHTML = `<i class="fa-solid fa-shield-check me-1 text-navy"></i> <strong>Dry-Run Simulation Complete:</strong> ${lastValidCount} valid row(s) passed schema &amp; range validation. In production Staff/HOD mode, these records are upserted via <code>process_csv_import()</code> / <code>update_marks_data_file()</code>. Zero database writes occurred in Recruiter Demo Mode.`;
+}
+</script>
+{% endblock %}

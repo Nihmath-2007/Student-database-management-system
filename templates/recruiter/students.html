@@ -1,0 +1,203 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Student Directory - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Student Directory{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-users me-2 text-orange"></i> Demo Student Directory</h1>
+        <div class="page-subtitle">Search, filter, sort, and inspect fictional student academic profiles and dossiers</div>
+    </div>
+    <span class="badge bg-navy px-3 py-2 fs-7" id="studentCountBadge">Loading students...</span>
+</div>
+
+<!-- FILTER BAR -->
+<div class="analytics-card mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold fs-7 text-secondary">Search Demo Roster</label>
+            <input type="text" id="stuSearch" class="form-control" placeholder="Name, DEMO24IT..., or risk tag" oninput="loadDemoStudents()">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold fs-7 text-secondary">Academic Year</label>
+            <select id="stuYear" class="form-select" onchange="loadDemoStudents()">
+                <option value="All">All Years</option>
+                <option value="Third year">Third Year</option>
+                <option value="Second year">Second Year</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold fs-7 text-secondary">Section</label>
+            <select id="stuSection" class="form-select" onchange="loadDemoStudents()">
+                <option value="All">All Sections</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold fs-7 text-secondary">Risk Filter</label>
+            <select id="stuRisk" class="form-select" onchange="loadDemoStudents()">
+                <option value="all">All Status</option>
+                <option value="at_risk">At-Risk Only</option>
+                <option value="shortage">Attendance &lt; 75%</option>
+                <option value="on_track">On Track</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold fs-7 text-secondary">Sort By</label>
+            <select id="stuSort" class="form-select" onchange="loadDemoStudents()">
+                <option value="regno">Reg No (Asc)</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="marks_desc">Marks (High-Low)</option>
+                <option value="marks_asc">Marks (Low-High)</option>
+                <option value="att_asc">Attendance (Low-High)</option>
+                <option value="gpa_desc">GPA (High-Low)</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- STUDENT TABLE -->
+<div class="custom-table-card p-3">
+    <div class="table-responsive">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Demo Reg No</th>
+                    <th>Student Name</th>
+                    <th>Year / Sec</th>
+                    <th>Attendance %</th>
+                    <th>Avg Marks %</th>
+                    <th>GPA / CGPA</th>
+                    <th>Grade</th>
+                    <th>Standing</th>
+                    <th class="text-center">Dossier</th>
+                </tr>
+            </thead>
+            <tbody id="demoStudentsBody">
+                <tr><td colspan="9" class="text-center py-4 text-muted">Loading fictional student profiles...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- STUDENT DOSSIER MODAL -->
+<div class="modal fade" id="studentDossierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-navy text-white">
+                <h5 class="modal-title fw-bold" id="dossierModalTitle">Student Academic Dossier</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="dossierModalBody">
+                Loading details...
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadDemoStudents() {
+    const params = new URLSearchParams({
+        search: document.getElementById('stuSearch').value,
+        year: document.getElementById('stuYear').value,
+        section: document.getElementById('stuSection').value,
+        risk: document.getElementById('stuRisk').value,
+        sort: document.getElementById('stuSort').value
+    });
+
+    const res = await fetch(`{{ url_for('recruiter.api_students') }}?${params.toString()}`);
+    const data = await res.json();
+    const list = data.students || [];
+    document.getElementById('studentCountBadge').textContent = `${list.length} Fictional Students`;
+
+    const tbody = document.getElementById('demoStudentsBody');
+    if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No matching demo students found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = list.map(s => `
+        <tr>
+            <td class="font-monospace fw-bold text-navy">${s.regno}</td>
+            <td>
+                <div class="fw-bold text-navy">${s.name}</div>
+                <div class="fs-8 text-muted">${s.email}</div>
+            </td>
+            <td><span class="badge bg-light text-dark border">${s.year} • Sec ${s.section}</span></td>
+            <td class="fw-bold ${s.attendance_pct < 75 ? 'text-coral' : 'text-teal'}">${s.attendance_pct}%</td>
+            <td class="fw-bold">${s.avg_marks}%</td>
+            <td><span class="fw-bold text-navy">${s.gpa}</span> <span class="text-muted fs-8">/ CGPA ${s.cgpa}</span></td>
+            <td><span class="grade-pill" style="background-color:${s.overall_grade_color};">${s.overall_grade}</span></td>
+            <td>
+                ${s.at_risk
+                    ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">${s.risk_reason}</span>`
+                    : `<span class="badge bg-success-subtle text-success border border-success-subtle">On Track</span>`}
+            </td>
+            <td class="text-center">
+                <button class="btn btn-sm btn-outline-navy" onclick="openDossier(${s.studentid})">
+                    <i class="fa-solid fa-eye me-1"></i> View
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+async function openDossier(studentId) {
+    const modal = new bootstrap.Modal(document.getElementById('studentDossierModal'));
+    document.getElementById('dossierModalBody').innerHTML = '<div class="text-center py-4">Loading dossier...</div>';
+    modal.show();
+
+    const res = await fetch(`/recruiter/api/students/${studentId}`);
+    const data = await res.json();
+    const s = data.student;
+    if (!s) return;
+
+    document.getElementById('dossierModalTitle').innerHTML =
+        `<i class="fa-solid fa-user-graduate text-orange me-2"></i> ${s.name} (${s.regno})`;
+
+    const rows = (s.subjects || []).map(sub => `
+        <tr>
+            <td class="font-monospace fw-bold">${sub.subject_code}</td>
+            <td class="fw-semibold">${sub.subject_name}</td>
+            <td>${sub.ia1_marks} / ${sub.ia1_max}</td>
+            <td>${sub.ia2_marks} / ${sub.ia2_max}</td>
+            <td>${sub.model_marks !== null ? sub.model_marks + ' / 100' : '<span class="badge bg-secondary">No Data</span>'}</td>
+            <td class="fw-bold">${sub.avg_marks}%</td>
+            <td><span class="grade-pill" style="background-color:${sub.grade_color};">${sub.grade}</span></td>
+            <td class="${sub.attendance_pct < 75 ? 'text-coral fw-bold' : 'text-teal fw-semibold'}">${sub.attendance_pct}% (${sub.attended_hours}/${sub.total_hours}h)</td>
+        </tr>
+    `).join('');
+
+    document.getElementById('dossierModalBody').innerHTML = `
+        <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="p-3 bg-light rounded border"><div class="fs-8 text-muted">Department &amp; Batch</div><div class="fw-bold text-navy">${s.department} • ${s.year} (${s.section})</div></div></div>
+            <div class="col-md-3"><div class="p-3 bg-light rounded border"><div class="fs-8 text-muted">Overall Attendance</div><div class="fw-bold ${s.attendance_pct < 75 ? 'text-coral' : 'text-teal'} fs-5">${s.attendance_pct}%</div></div></div>
+            <div class="col-md-3"><div class="p-3 bg-light rounded border"><div class="fs-8 text-muted">Average Marks</div><div class="fw-bold text-navy fs-5">${s.avg_marks}% (${s.overall_grade})</div></div></div>
+            <div class="col-md-3"><div class="p-3 bg-light rounded border"><div class="fs-8 text-muted">Semester GPA / CGPA</div><div class="fw-bold text-navy fs-5">${s.gpa} / ${s.cgpa}</div></div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-custom align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Subject</th>
+                        <th>IA-1</th>
+                        <th>IA-2</th>
+                        <th>Model Exam</th>
+                        <th>Weighted Avg</th>
+                        <th>Grade</th>
+                        <th>Attendance</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+document.addEventListener('DOMContentLoaded', loadDemoStudents);
+</script>
+{% endblock %}

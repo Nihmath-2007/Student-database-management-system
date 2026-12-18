@@ -1,0 +1,25 @@
+databases:
+  - name: msec-academic-db
+    databaseName: msec_academic
+    user: msec_admin
+    plan: free
+
+services:
+  - type: web
+    name: msec-it-academic-portal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: msec-academic-db
+          property: connectionString
+      - key: DB_FALLBACK
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.7"

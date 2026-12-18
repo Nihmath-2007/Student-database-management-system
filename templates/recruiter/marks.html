@@ -1,0 +1,225 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Marks & Performance - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Marks &amp; Academic Performance{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-award me-2 text-orange"></i> Internal Marks &amp; Academic Performance</h1>
+        <div class="page-subtitle">IA-1, IA-2, Model Exam marks, 6-grade distribution, and pass threshold analytics</div>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="badge bg-navy px-3 py-2">Subject Avg: <span id="selectedSubAvg">--%</span></span>
+        <span class="badge bg-success px-3 py-2">Pass Rate: <span id="selectedSubPass">--%</span></span>
+    </div>
+</div>
+
+<!-- FILTERS -->
+<div class="analytics-card mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold fs-7 text-secondary">Subject</label>
+            <select id="marksSubFilter" class="form-select" onchange="loadDemoMarks()">
+                {% for s in subjects %}
+                <option value="{{ s.subjectid }}">{{ s.subject_code }} - {{ s.subject_name }}</option>
+                {% endfor %}
+                <option value="All">All Subjects Combined</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold fs-7 text-secondary">Grade Filter</label>
+            <select id="marksGradeFilter" class="form-select" onchange="loadDemoMarks()">
+                <option value="All">All Grades</option>
+                <option value="O">O (&ge;90%)</option>
+                <option value="A+">A+ (80–89%)</option>
+                <option value="A">A (70–79%)</option>
+                <option value="B+">B+ (60–69%)</option>
+                <option value="B">B (50–59%)</option>
+                <option value="RA">RA (&lt;50%)</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold fs-7 text-secondary">Search Student</label>
+            <input type="text" id="marksSearchInput" class="form-control" placeholder="Name or DEMO24IT..." oninput="loadDemoMarks()">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-semibold fs-7 text-secondary">Sort</label>
+            <select id="marksSortSelect" class="form-select" onchange="loadDemoMarks()">
+                <option value="marks_desc">Highest First</option>
+                <option value="marks_asc">Lowest First</option>
+                <option value="regno">Reg No</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="analytics-card h-100">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="h6 fw-bold text-navy mb-0"><i class="fa-solid fa-chart-bar me-2 text-orange"></i> Student Marks Distribution (6-Grade Palette)</h3>
+                <div class="d-flex flex-wrap gap-2 fs-8 fw-semibold text-secondary">
+                    <span><span class="grade-pill" style="background:#16a34a;">O</span></span>
+                    <span><span class="grade-pill" style="background:#2563eb;">A+</span></span>
+                    <span><span class="grade-pill" style="background:#0284c7;">A</span></span>
+                    <span><span class="grade-pill" style="background:#d97706;">B+</span></span>
+                    <span><span class="grade-pill" style="background:#ca8a04;">B</span></span>
+                    <span><span class="grade-pill" style="background:#dc2626;">RA</span></span>
+                </div>
+            </div>
+            <div style="height: 290px;">
+                <canvas id="recMarksBarChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-pie me-2 text-navy"></i> Grade Breakdown</h3>
+            </div>
+            <div style="height: 290px;">
+                <canvas id="recMarksGradePie"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MARKS TABLE -->
+<div class="custom-table-card p-3">
+    <div class="table-responsive">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Demo Reg No</th>
+                    <th>Student Name</th>
+                    <th>Subject</th>
+                    <th>IA-1 (/50)</th>
+                    <th>IA-2 (/50)</th>
+                    <th>Model (/100)</th>
+                    <th>Weighted Avg %</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="demoMarksBody">
+                <tr><td colspan="9" class="text-center py-4 text-muted">Loading internal marks...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let marksBarChart = null;
+let marksGradePie = null;
+
+async function loadDemoMarks() {
+    const params = new URLSearchParams({
+        subject_id: document.getElementById('marksSubFilter').value,
+        grade: document.getElementById('marksGradeFilter').value,
+        search: document.getElementById('marksSearchInput').value,
+        sort: document.getElementById('marksSortSelect').value
+    });
+
+    const res = await fetch(`{{ url_for('recruiter.api_marks') }}?${params.toString()}`);
+    const data = await res.json();
+    const records = data.records || [];
+
+    document.getElementById('selectedSubAvg').textContent = `${data.selected_avg}%`;
+    document.getElementById('selectedSubPass').textContent = `${data.selected_pass_rate}%`;
+
+    // Bar chart (cap at 30 bars for clean display)
+    const chartRecs = records.slice(0, 30);
+    if (marksBarChart) marksBarChart.destroy();
+    marksBarChart = new Chart(document.getElementById('recMarksBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: chartRecs.map(r => r.regno.replace('DEMO24IT', 'IT')),
+            datasets: [{
+                label: 'Weighted Avg (%)',
+                data: chartRecs.map(r => r.avg_marks),
+                backgroundColor: chartRecs.map(r => r.grade_color),
+                borderRadius: 5,
+                maxBarThickness: 28
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#131d3b',
+                    borderColor: '#f25822',
+                    borderWidth: 1,
+                    callbacks: {
+                        title: (items) => {
+                            const r = chartRecs[items[0].dataIndex];
+                            return `${r.student_name} (${r.regno})`;
+                        },
+                        label: (item) => {
+                            const r = chartRecs[item.dataIndex];
+                            return `${r.short_name}: ${r.avg_marks}% • Grade ${r.grade}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { ticks: { font: { size: 10, weight: '600' } } },
+                y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }
+            }
+        }
+    });
+
+    // Grade pie chart
+    const gd = data.grade_distribution || {};
+    if (marksGradePie) marksGradePie.destroy();
+    marksGradePie = new Chart(document.getElementById('recMarksGradePie').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: ['O', 'A+', 'A', 'B+', 'B', 'RA'],
+            datasets: [{
+                data: [gd['O'] || 0, gd['A+'] || 0, gd['A'] || 0, gd['B+'] || 0, gd['B'] || 0, gd['RA'] || 0],
+                backgroundColor: ['#16a34a', '#2563eb', '#0284c7', '#d97706', '#ca8a04', '#dc2626'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12 } } }
+        }
+    });
+
+    const tbody = document.getElementById('demoMarksBody');
+    if (!records.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No matching mark records found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = records.map(r => `
+        <tr>
+            <td class="font-monospace fw-bold text-navy">${r.regno}</td>
+            <td class="fw-semibold">${r.student_name}</td>
+            <td><span class="badge bg-light text-navy border">${r.subject_code}</span> ${r.short_name}</td>
+            <td>${r.ia1_marks}</td>
+            <td>${r.ia2_marks}</td>
+            <td>${r.model_marks !== null ? r.model_marks : '<span class="badge bg-secondary">No Data</span>'}</td>
+            <td class="fw-bold text-navy">${r.avg_marks}%</td>
+            <td><span class="grade-pill" style="background-color:${r.grade_color};">${r.grade}</span></td>
+            <td>
+                ${r.passed
+                    ? '<span class="badge bg-success-subtle text-success border border-success-subtle">Pass</span>'
+                    : '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">RA / Support</span>'}
+            </td>
+        </tr>
+    `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadDemoMarks);
+</script>
+{% endblock %}

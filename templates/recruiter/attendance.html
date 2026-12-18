@@ -1,0 +1,183 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Attendance Analytics - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Attendance Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1 class="page-title"><i class="fa-solid fa-calendar-check me-2 text-orange"></i> Attendance Analytics &amp; Shortage Indicators</h1>
+        <div class="page-subtitle">Subject-wise attendance percentages, 75% statutory exam eligibility threshold, and shortage tracking</div>
+    </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-column me-2 text-orange"></i> Subject-Wise Attendance Benchmark (%)</h3>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="recAttSubjectBar"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="analytics-card h-100">
+            <div class="card-title-bar">
+                <h3><i class="fa-solid fa-chart-pie me-2 text-teal"></i> Cohort Threshold Split</h3>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="recAttSplitPie"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FILTER & TABLE -->
+<div class="analytics-card mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold fs-7 text-secondary">Subject</label>
+            <select id="attSubFilter" class="form-select" onchange="loadDemoAttendance()">
+                <option value="All">All Subjects</option>
+                {% for s in subjects %}
+                <option value="{{ s.subjectid }}">{{ s.subject_code }} - {{ s.subject_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold fs-7 text-secondary">Attendance Status</label>
+            <select id="attStatusFilter" class="form-select" onchange="loadDemoAttendance()">
+                <option value="All">All Statuses</option>
+                <option value="Shortage">Shortage (&lt; 75%)</option>
+                <option value="Warning">Warning (75% – 85%)</option>
+                <option value="Good">Good (&gt; 85%)</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label fw-semibold fs-7 text-secondary">Search Student</label>
+            <input type="text" id="attSearchInput" class="form-control" placeholder="Search name or DEMO24IT..." oninput="loadDemoAttendance()">
+        </div>
+    </div>
+</div>
+
+<div class="custom-table-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+        <h3 class="h6 fw-bold text-navy mb-0">Subject-Wise Attendance Log (Demo Dataset)</h3>
+        <span class="badge bg-light text-navy border" id="attRecordCount">0 records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Demo Reg No</th>
+                    <th>Student Name</th>
+                    <th>Subject</th>
+                    <th>Attended / Total Hrs</th>
+                    <th>Attendance %</th>
+                    <th>Status Indicator</th>
+                </tr>
+            </thead>
+            <tbody id="demoAttBody">
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading attendance records...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let attBarChart = null;
+let attPieChart = null;
+
+async function loadDemoAttendance() {
+    const params = new URLSearchParams({
+        subject_id: document.getElementById('attSubFilter').value,
+        status: document.getElementById('attStatusFilter').value,
+        search: document.getElementById('attSearchInput').value
+    });
+    const res = await fetch(`{{ url_for('recruiter.api_attendance') }}?${params.toString()}`);
+    const data = await res.json();
+
+    // Render charts once on initial load or refresh
+    const subs = data.subject_summary || [];
+    if (!attBarChart && subs.length) {
+        attBarChart = new Chart(document.getElementById('recAttSubjectBar').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: subs.map(s => s.short_name),
+                datasets: [{
+                    label: 'Avg Attendance (%)',
+                    data: subs.map(s => s.avg_attendance),
+                    backgroundColor: subs.map(s => s.avg_attendance >= 85 ? '#047857' : '#f25822'),
+                    borderRadius: 6,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { font: { weight: '600', size: 11 } } },
+                    y: { min: 50, max: 100, ticks: { callback: v => v + '%' } }
+                }
+            }
+        });
+    }
+
+    const dist = data.distribution || {};
+    if (!attPieChart) {
+        attPieChart = new Chart(document.getElementById('recAttSplitPie').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Shortage (<75%)', 'Watchlist (75-85%)', 'Good (>85%)'],
+                datasets: [{
+                    data: [dist.below_75 || 0, dist.between_75_85 || 0, dist.above_85 || 0],
+                    backgroundColor: ['#f43f5e', '#f59e0b', '#047857'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } }
+            }
+        });
+    }
+
+    const records = data.records || [];
+    document.getElementById('attRecordCount').textContent = `${records.length} records`;
+    const tbody = document.getElementById('demoAttBody');
+    if (!records.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No matching attendance records found.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = records.map(r => {
+        let badge = '<span class="badge bg-success-subtle text-success border border-success-subtle">Good (&ge;85%)</span>';
+        if (r.att_status === 'Shortage') {
+            badge = '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-triangle-exclamation me-1"></i>Shortage (&lt;75%)</span>';
+        } else if (r.att_status === 'Warning') {
+            badge = '<span class="badge bg-warning-subtle text-dark border border-warning-subtle">Warning (75–85%)</span>';
+        }
+        return `
+            <tr>
+                <td class="font-monospace fw-bold text-navy">${r.regno}</td>
+                <td class="fw-semibold">${r.student_name}</td>
+                <td><span class="badge bg-light text-navy border me-1">${r.subject_code}</span> ${r.short_name}</td>
+                <td>${r.attended_hours} / ${r.total_hours} hrs</td>
+                <td class="fw-bold ${r.attendance_pct < 75 ? 'text-coral' : 'text-teal'}">${r.attendance_pct}%</td>
+                <td>${badge}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', loadDemoAttendance);
+</script>
+{% endblock %}

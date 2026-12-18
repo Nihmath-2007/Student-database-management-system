@@ -1,0 +1,161 @@
+{% extends "recruiter/base_recruiter.html" %}
+{% block title %}Overview - Recruiter Showcase{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+
+{% block content %}
+<div class="profile-header-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <span class="badge mb-2" style="background-color: var(--msec-orange); color: #fff; font-weight: 800; letter-spacing: 0.4px;">
+                MOHAMED SATHAK ENGINEERING COLLEGE (AUTONOMOUS) • IT DEPARTMENT
+            </span>
+            <h1 class="h3 fw-bold text-white mb-2">Student Academic Analytics &amp; Management Platform</h1>
+            <p class="text-light opacity-75 mb-3" style="max-width: 780px;">
+                Full-stack Flask + Dual PostgreSQL/SQLite enterprise academic portal built for curriculum oversight, internal marks extraction (PDF/OCR &amp; Excel), period attendance shortage monitoring, mark correction audit trails, and role-based analytics.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="profile-meta-tag"><i class="fa-brands fa-python me-1 text-orange"></i> Python / Flask 3.1</span>
+                <span class="profile-meta-tag"><i class="fa-solid fa-database me-1 text-orange"></i> PostgreSQL + SQLite</span>
+                <span class="profile-meta-tag"><i class="fa-solid fa-chart-column me-1 text-orange"></i> Chart.js Analytics</span>
+                <span class="profile-meta-tag"><i class="fa-solid fa-file-excel me-1 text-orange"></i> Pandas / OpenPyXL / OCR</span>
+                <span class="profile-meta-tag"><i class="fa-solid fa-shield-halved me-1 text-orange"></i> Bcrypt &amp; RBAC Security</span>
+            </div>
+        </div>
+        <div class="d-flex flex-column gap-2">
+            <a href="{{ url_for('recruiter.dashboard') }}" class="btn btn-msec px-4">
+                <i class="fa-solid fa-chart-pie me-2"></i> Open Live Demo Dashboard
+            </a>
+            <a href="{{ url_for('recruiter.documentation') }}" class="btn btn-outline-light btn-sm fw-bold">
+                <i class="fa-solid fa-book-open me-2"></i> Read Architecture Docs
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- DEMO DATASET SNAPSHOT KPIS -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Demo Cohort Size</span>
+                <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+            </div>
+            <div class="kpi-value">{{ summary.kpis.total_students }}</div>
+            <div class="kpi-subtext">Fictional IT Students (Sem 4 &amp; 5)</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Demo Faculty</span>
+                <div class="kpi-icon icon-orange"><i class="fa-solid fa-chalkboard-user"></i></div>
+            </div>
+            <div class="kpi-value">{{ summary.kpis.total_faculty }}</div>
+            <div class="kpi-subtext">{{ summary.kpis.active_subjects }} Active Subjects Mapped</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">Class Average</span>
+                <div class="kpi-icon icon-green"><i class="fa-solid fa-award"></i></div>
+            </div>
+            <div class="kpi-value text-teal">{{ summary.kpis.class_average }}%</div>
+            <div class="kpi-subtext">Mean GPA: {{ summary.kpis.avg_gpa }} / 10.0</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span class="kpi-title">At-Risk Detection</span>
+                <div class="kpi-icon icon-coral"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="kpi-value text-coral">{{ summary.kpis.at_risk_count }}</div>
+            <div class="kpi-subtext">&lt; 75% Attendance or &lt; 50% Marks</div>
+        </div>
+    </div>
+</div>
+
+<!-- INTERACTIVE MODULES EXPLORER -->
+<div class="analytics-card">
+    <div class="card-title-bar">
+        <h3><i class="fa-solid fa-cubes me-2 text-orange"></i> Interactive Showcase Modules</h3>
+        <span class="badge bg-light text-navy border">Click any module to explore</span>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.dashboard') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-chart-pie text-orange me-2"></i>Executive Analytics Dashboard</div>
+                    <div class="fs-7 text-muted">KPI cards, grade distribution, subject marks comparison, attendance breakdown, and at-risk intervention list.</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.students') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-users text-orange me-2"></i>Student Directory &amp; Dossiers</div>
+                    <div class="fs-7 text-muted">Search, filter by year/section/risk, sort by GPA or marks, and inspect per-student subject breakdowns.</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.attendance') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-calendar-check text-orange me-2"></i>Attendance Shortage Analytics</div>
+                    <div class="fs-7 text-muted">Subject-wise presence metrics, 75% statutory cutoff indicators, and warning/shortage filters.</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.marks') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-award text-orange me-2"></i>Internal Marks &amp; 6-Grade Engine</div>
+                    <div class="fs-7 text-muted">IA-1, IA-2, and Model Exam scores with unified O / A+ / A / B+ / B / RA grade charts and pass thresholds.</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.timetable') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-calendar-days text-orange me-2"></i>Department Timetable</div>
+                    <div class="fs-7 text-muted">Interactive weekly grid &amp; list views by section and day with lecture hall and laboratory allocations.</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ url_for('recruiter.excel_demo') }}" class="text-decoration-none">
+                <div class="p-3 border rounded h-100 bg-light">
+                    <div class="fw-bold text-navy mb-1"><i class="fa-solid fa-file-excel text-orange me-2"></i>Excel Ingestion Sandbox</div>
+                    <div class="fs-7 text-muted">Upload or run built-in Excel/CSV validation in memory with duplicate, range, and roster checks (zero DB writes).</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- PRODUCTION ARCHITECTURE & SCREENSHOT PREVIEW -->
+<div class="analytics-card mb-0">
+    <div class="card-title-bar">
+        <h3><i class="fa-solid fa-images me-2 text-orange"></i> Real Application Visual Showcase</h3>
+        <a href="{{ url_for('recruiter.documentation') }}#screenshots" class="btn btn-sm btn-navy">
+            View All 8 Screenshots <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        {% for shot in screenshots %}
+        <div class="col-md-6 col-xl-3">
+            <div class="screenshot-card">
+                <a href="{{ url_for('recruiter.documentation') }}#screenshots" class="screenshot-thumb-wrap d-block">
+                    <img src="{{ url_for('static', filename=shot.image) }}" alt="{{ shot.title }}" loading="lazy">
+                </a>
+                <div class="p-3">
+                    <span class="badge bg-light text-navy border fs-8 mb-1">{{ shot.badge }}</span>
+                    <div class="fw-bold text-navy fs-7">{{ shot.title }}</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
