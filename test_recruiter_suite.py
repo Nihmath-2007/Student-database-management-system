@@ -265,8 +265,6 @@ class TestRecruiterAndCompatibility(unittest.TestCase):
     # 7: All recruiter pages & APIs work without credentials and never expose canary real PII
     def test_06_recruiter_pages_and_apis_isolated_from_real_db(self):
         pages = [
-            '/recruiter/',
-            '/recruiter/overview',
             '/recruiter/dashboard',
             '/recruiter/students',
             '/recruiter/attendance',
@@ -274,7 +272,6 @@ class TestRecruiterAndCompatibility(unittest.TestCase):
             '/recruiter/timetable',
             '/recruiter/faculty',
             '/recruiter/excel-demo',
-            '/recruiter/documentation',
         ]
         for p in pages:
             r = self.client.get(p)
@@ -282,6 +279,15 @@ class TestRecruiterAndCompatibility(unittest.TestCase):
             self.assertNotIn(b'CANARY PRIVATE STUDENT', r.data)
             self.assertNotIn(b'911524205999', r.data)
             self.assertNotIn(b'CANARY FACULTY', r.data)
+
+        # Removed overview and documentation routes return 404 and are absent from navigation
+        for removed_url in ('/recruiter/overview', '/recruiter/documentation'):
+            r = self.client.get(removed_url)
+            self.assertEqual(r.status_code, 404, f"Removed route still accessible: {removed_url}")
+
+        dash_html = self.client.get('/recruiter/dashboard').get_data(as_text=True)
+        self.assertNotIn('/recruiter/overview', dash_html)
+        self.assertNotIn('/recruiter/documentation', dash_html)
 
         apis = [
             '/recruiter/api/dashboard',
@@ -309,30 +315,11 @@ class TestRecruiterAndCompatibility(unittest.TestCase):
         self.assertEqual(tpl.status_code, 200)
         self.assertTrue(tpl.data.startswith(b'PK\x03\x04'))
 
-    # 8: Documentation has all 16 sections & all 8 screenshots exist on disk and load over HTTP
-    def test_07_documentation_sections_and_screenshots_present(self):
-        doc = self.client.get('/recruiter/documentation')
-        self.assertEqual(doc.status_code, 200)
-        html = doc.get_data(as_text=True)
-        for sec in [
-            'Project Overview', 'Problem Statement', 'Proposed Solution', 'Technology Stack',
-            'System Architecture', 'Dual-Database Architecture', 'Authentication',
-            'HOD Module', 'Staff Module', 'Student Module', 'Analytics',
-            'Excel Data Ingestion', 'Database Design', 'Screenshots',
-            'Challenges and Solutions', 'Future Enhancements'
-        ]:
-            self.assertIn(sec, html, f"Missing documentation section: {sec}")
-
-        expected_images = [
-            '01_login_page.png', '02_hod_dashboard.png', '03_staff_dashboard.png',
-            '04_student_dashboard.png', '05_attendance_analytics.png',
-            '06_marks_analytics.png', '07_excel_ingestion.png', '08_timetable.png'
-        ]
-        for img in expected_images:
-            self.assertIn(img, html)
-            with self.client.get(f'/static/images/showcase/{img}') as r:
-                self.assertEqual(r.status_code, 200, f"Screenshot missing or unreachable: {img}")
-                self.assertTrue(r.data.startswith(b'\x89PNG'))
+    # 8: Recruiter root redirects directly to dashboard
+    def test_07_recruiter_root_redirects_to_dashboard(self):
+        res = self.client.get('/recruiter/', follow_redirects=False)
+        self.assertEqual(res.status_code, 302)
+        self.assertIn('/recruiter/dashboard', res.headers.get('Location', ''))
 
     # 9: Strict read-only security & session isolation
     def test_08_recruiter_session_isolation_and_readonly_enforcement(self):

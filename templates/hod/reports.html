@@ -8,7 +8,7 @@
         <h1 class="page-title"><i class="fa-solid fa-file-contract me-2 text-warning"></i> Academic Analytics &amp; ERP Reports</h1>
         <div class="page-subtitle">Generate official departmental performance summaries, subject evaluations, and academic audits</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-warning text-dark fw-bold px-3 shadow-sm" onclick="window.print()">
             <i class="fa-solid fa-print me-1"></i> Print / Save PDF
         </button>
@@ -34,15 +34,15 @@
 
 <!-- REPORT KPIS -->
 <div class="row g-3 mb-4" id="reportKpis">
-    <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Enrolled Students</span><div class="kpi-value text-navy">--</div></div></div>
-    <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Attendance</span><div class="kpi-value text-success">--%</div></div></div>
-    <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Marks</span><div class="kpi-value text-warning">--%</div></div></div>
-    <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">At-Risk Students</span><div class="kpi-value text-danger">--</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Enrolled Students</span><div class="kpi-value text-navy">--</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Attendance</span><div class="kpi-value text-success">--%</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Marks</span><div class="kpi-value text-warning">--%</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">At-Risk Students</span><div class="kpi-value text-danger">--</div></div></div>
 </div>
 
 <!-- SUBJECT-WISE ACADEMIC PERFORMANCE -->
-<div class="custom-table-card p-4 mb-4 shadow-sm">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="custom-table-card p-3 p-md-4 mb-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h3 class="h6 fw-bold text-navy mb-0">
             <i class="fa-solid fa-book-open me-2 text-warning"></i> Department Subject-Wise Academic Performance Summary
         </h3>
@@ -70,7 +70,7 @@
 <!-- TWO COLUMN SUMMARY: TOP ACADEMIC PERFORMERS & AT-RISK STUDENTS -->
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
-        <div class="custom-table-card p-4 shadow-sm h-100">
+        <div class="custom-table-card p-3 p-md-4 shadow-sm h-100">
             <h3 class="h6 fw-bold text-navy mb-3">
                 <i class="fa-solid fa-trophy me-2 text-warning"></i> Top Academic Rankers
             </h3>
@@ -92,7 +92,7 @@
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="custom-table-card p-4 shadow-sm h-100">
+        <div class="custom-table-card p-3 p-md-4 shadow-sm h-100">
             <h3 class="h6 fw-bold text-navy mb-3">
                 <i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i> At-Risk Students Action List
             </h3>
@@ -128,10 +128,10 @@
             const k = data.kpis || {};
 
             document.getElementById('reportKpis').innerHTML = `
-                <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Enrolled Students</span><div class="kpi-value text-navy">${k.total_students || 0}</div></div></div>
-                <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Attendance</span><div class="kpi-value text-success">${k.avg_attendance || 0}%</div></div></div>
-                <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Marks</span><div class="kpi-value text-warning">${k.avg_marks || 0}%</div></div></div>
-                <div class="col-md-3"><div class="kpi-card text-center"><span class="kpi-title">At-Risk Students</span><div class="kpi-value text-danger">${k.at_risk_students || 0}</div></div></div>
+                <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Enrolled Students</span><div class="kpi-value text-navy">${k.total_students || 0}</div></div></div>
+                <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Attendance</span><div class="kpi-value text-success">${k.avg_attendance || 0}%</div></div></div>
+                <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">Average Marks</span><div class="kpi-value text-warning">${k.avg_marks || 0}%</div></div></div>
+                <div class="col-6 col-md-3"><div class="kpi-card text-center"><span class="kpi-title">At-Risk Students</span><div class="kpi-value text-danger">${k.at_risk_students || 0}</div></div></div>
             `;
 
             // Subject performance table

@@ -17,7 +17,6 @@ from services.recruiter_demo_data import (
     DEMO_TIMETABLE,
     DEMO_MAX_UPLOAD_BYTES,
     get_dashboard_summary,
-    get_screenshot_gallery,
     generate_sample_excel_bytes,
     parse_and_validate_demo_excel,
     get_builtin_sample_preview,
@@ -59,21 +58,14 @@ def enforce_recruiter_isolation_and_readonly():
     return None
 
 
+@recruiter_bp.route('/')
+def index():
+    return redirect(url_for('recruiter.dashboard'))
+
+
 @recruiter_bp.route('/enter')
 def enter_demo():
-    return redirect(url_for('recruiter.overview'))
-
-
-@recruiter_bp.route('/')
-@recruiter_bp.route('/overview')
-def overview():
-    summary = get_dashboard_summary()
-    screenshots = get_screenshot_gallery()
-    return render_template(
-        'recruiter/overview.html',
-        summary=summary,
-        screenshots=screenshots[:4],
-    )
+    return redirect(url_for('recruiter.dashboard'))
 
 
 @recruiter_bp.route('/dashboard')
@@ -110,12 +102,6 @@ def faculty():
 @recruiter_bp.route('/excel-demo')
 def excel_demo():
     return render_template('recruiter/excel_demo.html', subjects=DEMO_SUBJECTS)
-
-
-@recruiter_bp.route('/documentation')
-def documentation():
-    screenshots = get_screenshot_gallery()
-    return render_template('recruiter/documentation.html', screenshots=screenshots)
 
 
 @recruiter_bp.route('/exit')

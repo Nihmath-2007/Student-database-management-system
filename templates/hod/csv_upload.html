@@ -13,7 +13,7 @@
 <div class="analytics-card mb-4">
     <h3 class="h5 fw-bold text-navy mb-2"><i class="fa-solid fa-circle-info me-2 text-warning"></i> CSV Formatting Guidelines</h3>
     <p class="fs-7 text-muted mb-3">Ensure your CSV contains columns for <strong>register_no</strong>, <strong>student_name</strong>, <strong>subject</strong>, <strong>marks</strong>, and <strong>attendance</strong>.</p>
-    <div class="p-3 bg-light rounded border font-monospace fs-7">
+    <div class="p-3 bg-light rounded border font-monospace fs-7 overflow-auto">
         register_no,student_name,semester,subject,marks,attendance<br>
         911524205001,ABICHETHRA P,5,Database Management System,85,92<br>
         911524205002,ABIRAMI K,5,Database Management System,72,81
@@ -34,10 +34,10 @@
 </div>
 
 <!-- VALIDATION RESULTS & PREVIEW -->
-<div class="custom-table-card p-4 d-none" id="previewContainer">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="custom-table-card p-3 p-md-4 d-none" id="previewContainer">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h3 class="h5 fw-bold text-navy mb-0"><i class="fa-solid fa-list-check me-2 text-warning"></i> CSV Validation & Row Preview</h3>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <span class="badge bg-success py-2 px-3 fs-7" id="validBadge">0 Valid Rows</span>
             <span class="badge bg-danger py-2 px-3 fs-7" id="invalidBadge">0 Invalid Rows</span>
         </div>

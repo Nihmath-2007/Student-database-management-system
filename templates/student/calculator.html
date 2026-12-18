@@ -7,7 +7,7 @@
         <h1 class="page-title"><i class="fa-solid fa-calculator me-2 text-warning"></i> GPA & CGPA Calculator</h1>
         <div class="page-subtitle">Calculate your Semester Grade Point Average (GPA) and Cumulative CGPA for Semesters 1 to 8</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-sm btn-outline-navy fw-semibold" onclick="loadDefaultSubjects()"><i class="fa-solid fa-rotate-left me-1"></i> Reset Subjects</button>
         <button class="btn btn-sm btn-outline-teal fw-semibold" onclick="loadStudentDbMarks()"><i class="fa-solid fa-cloud-arrow-down me-1"></i> Sync My Portal Marks</button>
     </div>
@@ -67,7 +67,7 @@
 
             <!-- SUMMARY RIGHT SIDEBAR -->
             <div class="col-lg-4">
-                <div class="analytics-card text-center p-4 sticky-top border-0 shadow-sm" style="top: 20px; z-index: 10;">
+                <div class="analytics-card text-center p-3 p-md-4 sticky-lg-top border-0 shadow-sm" style="top: 70px; z-index: 10;">
                     <h3 class="h6 fw-bold text-muted text-uppercase mb-2">Calculated Semester GPA</h3>
                     <div class="display-3 fw-extrabold text-navy my-2" id="gpaValue">0.00</div>
                     <div class="mb-3" id="gpaBadge">
@@ -131,7 +131,7 @@
             </div>
 
             <div class="col-lg-4">
-                <div class="analytics-card text-center p-4 sticky-top border-0 shadow-sm" style="top: 20px;">
+                <div class="analytics-card text-center p-3 p-md-4 sticky-lg-top border-0 shadow-sm" style="top: 70px; z-index: 10;">
                     <h3 class="h6 fw-bold text-muted text-uppercase mb-2">Overall Cumulative CGPA</h3>
                     <div class="display-3 fw-extrabold text-navy my-2" id="cgpaValue">0.00</div>
                     <div class="mb-3" id="cgpaBadge">

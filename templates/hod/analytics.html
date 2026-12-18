@@ -99,7 +99,7 @@
                         categoryPercentage: 0.6
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxRotation: 0, minRotation: 0, font: { weight: '600' } } }, y: { min: 0, max: 100 } } }
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxRotation: window.innerWidth < 768 ? 45 : 0, minRotation: 0, font: { weight: '600', size: window.innerWidth < 576 ? 10 : 11 } } }, y: { min: 0, max: 100 } } }
             });
 
             // Chart 2: Pass/Fail Pie
@@ -135,7 +135,7 @@
                         categoryPercentage: 0.6
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxRotation: 0, minRotation: 0, font: { weight: '600' } } }, y: { min: 0, max: 100 } } }
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { maxRotation: window.innerWidth < 768 ? 45 : 0, minRotation: 0, font: { weight: '600', size: window.innerWidth < 576 ? 10 : 11 } } }, y: { min: 0, max: 100 } } }
             });
 
         } catch (e) {

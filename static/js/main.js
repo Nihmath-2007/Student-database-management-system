@@ -107,22 +107,54 @@ document.addEventListener('DOMContentLoaded', () => {
     // Ensure loader is hidden immediately on DOM ready
     window.hideWaveLoader();
 
-    // Mobile sidebar toggle
+    // Mobile & tablet sidebar drawer toggle
     const toggleBtn = document.getElementById('sidebarToggle');
+    const closeBtn = document.getElementById('sidebarCloseBtn');
     const sidebar = document.getElementById('portalSidebar');
-    
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    function setSidebarOpen(isOpen) {
+        if (!sidebar) return;
+        sidebar.classList.toggle('show', isOpen);
+        if (backdrop) backdrop.classList.toggle('show', isOpen);
+        document.body.classList.toggle('sidebar-open', isOpen);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
     if (toggleBtn && sidebar) {
         toggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            sidebar.classList.toggle('show');
+            setSidebarOpen(!sidebar.classList.contains('show'));
         });
 
-        // Close sidebar when clicking outside on mobile
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 991) {
-                if (sidebar.classList.contains('show') && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
-                    sidebar.classList.remove('show');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => setSidebarOpen(false));
+        }
+
+        if (backdrop) {
+            backdrop.addEventListener('click', () => setSidebarOpen(false));
+        }
+
+        // Close drawer when selecting a nav item on mobile/tablet
+        sidebar.querySelectorAll('.sidebar-link-btn').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 991.98) {
+                    setSidebarOpen(false);
                 }
+            });
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+                setSidebarOpen(false);
+            }
+        });
+
+        // Reset drawer state when resizing up to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991.98 && sidebar.classList.contains('show')) {
+                setSidebarOpen(false);
             }
         });
     }

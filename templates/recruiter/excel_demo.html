@@ -8,7 +8,7 @@
         <h1 class="page-title"><i class="fa-solid fa-file-excel me-2 text-orange"></i> Excel &amp; CSV Ingestion Sandbox</h1>
         <div class="page-subtitle">Demonstrates spreadsheet parsing, magic-byte security checks, row validation, and review without writing to any database</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{{ url_for('recruiter.api_excel_demo_sample_template') }}" class="btn btn-sm btn-outline-navy fw-bold">
             <i class="fa-solid fa-download me-1"></i> Download Sample .xlsx
         </a>
@@ -59,7 +59,7 @@
 </div>
 
 <!-- VALIDATION REVIEW RESULTS -->
-<div class="custom-table-card p-4 d-none" id="demoPreviewCard">
+<div class="custom-table-card p-3 p-md-4 d-none" id="demoPreviewCard">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h3 class="h5 fw-bold text-navy mb-1"><i class="fa-solid fa-list-check me-2 text-orange"></i> Step 2: Extracted Row Review &amp; Validation Summary</h3>

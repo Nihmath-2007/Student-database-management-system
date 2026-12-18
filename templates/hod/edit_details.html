@@ -8,7 +8,7 @@
         <h1 class="page-title"><i class="fa-solid fa-pen-to-square me-2 text-navy"></i> Master Edit Details Hub</h1>
         <div class="page-subtitle">Centralized administrative console to add, edit, inspect, and update live records across all department entities</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-navy text-white fw-bold px-3 shadow-sm" onclick="openActiveTabAddModal()">
             <i class="fa-solid fa-plus me-1"></i> <span id="quickAddBtnLabel">Add Record</span>
         </button>
@@ -23,7 +23,7 @@
 
 <!-- 1. SUMMARY QUICK JUMP CARDS -->
 <div class="row g-3 mb-4">
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('students')" title="Click to edit students">
             <div class="kpi-icon mx-auto mb-2 text-primary" style="background: rgba(13, 110, 253, 0.1);">
                 <i class="fa-solid fa-user-graduate"></i>
@@ -33,7 +33,7 @@
             <div class="fs-8 text-muted mt-1">Profile &amp; Enrollment</div>
         </div>
     </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('staff')" title="Click to edit faculty">
             <div class="kpi-icon mx-auto mb-2 text-info" style="background: rgba(13, 202, 240, 0.1);">
                 <i class="fa-solid fa-chalkboard-user"></i>
@@ -43,7 +43,7 @@
             <div class="fs-8 text-muted mt-1">Designations &amp; Roles</div>
         </div>
     </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('subjects')" title="Click to edit subjects">
             <div class="kpi-icon mx-auto mb-2 text-success" style="background: rgba(25, 135, 84, 0.1);">
                 <i class="fa-solid fa-book-open"></i>
@@ -53,7 +53,7 @@
             <div class="fs-8 text-muted mt-1">Syllabus &amp; Credits</div>
         </div>
     </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('marks')" title="Click to edit marks">
             <div class="kpi-icon mx-auto mb-2 text-navy" style="background: rgba(11, 26, 48, 0.1);">
                 <i class="fa-solid fa-award"></i>
@@ -63,7 +63,7 @@
             <div class="fs-8 text-muted mt-1">Scores &amp; Assessments</div>
         </div>
     </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('attendance')" title="Click to edit attendance">
             <div class="kpi-icon mx-auto mb-2 text-danger" style="background: rgba(220, 53, 69, 0.1);">
                 <i class="fa-solid fa-calendar-check"></i>
@@ -73,7 +73,7 @@
             <div class="fs-8 text-muted mt-1">Daily Logs &amp; Status</div>
         </div>
     </div>
-    <div class="col-xl-2 col-md-4 col-sm-6">
+    <div class="col-6 col-sm-6 col-md-4 col-xl-2">
         <div class="kpi-card text-center p-3 h-100" style="cursor: pointer;" onclick="switchEditTab('timetable')" title="Click to edit timetable">
             <div class="kpi-icon mx-auto mb-2 text-secondary" style="background: rgba(108, 117, 125, 0.1);">
                 <i class="fa-solid fa-calendar-days"></i>
@@ -134,7 +134,7 @@
                     </h5>
                     <div class="text-muted fs-8">Search a particular student or edit live student details in MySQL database</div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
                     <span class="badge bg-navy text-white px-3 py-2 fw-bold fs-7 shadow-sm" id="studentTotalBadge">
                         Loading students...
                     </span>

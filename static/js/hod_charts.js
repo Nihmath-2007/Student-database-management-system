@@ -102,9 +102,9 @@ function renderHodDashboard(data) {
                     x: {
                         ticks: {
                             autoSkip: false,
-                            maxRotation: 0,
+                            maxRotation: window.innerWidth < 768 ? 45 : 0,
                             minRotation: 0,
-                            font: { weight: '600', size: 11 }
+                            font: { weight: '600', size: window.innerWidth < 576 ? 10 : 11 }
                         }
                     },
                     y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }

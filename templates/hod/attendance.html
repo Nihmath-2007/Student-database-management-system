@@ -8,7 +8,7 @@
         <h1 class="page-title"><i class="fa-solid fa-calendar-check me-2 text-warning"></i> Attendance Management &amp; Analytics</h1>
         <div class="page-subtitle">Track, mark, edit, inspect, and export live attendance records and cut-off benchmarks</div>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-warning text-dark fw-bold px-3 shadow-sm" onclick="openMarkAttendanceModal()">
             <i class="fa-solid fa-clipboard-user me-1"></i> Mark Attendance
         </button>
@@ -59,7 +59,7 @@
 </div>
 
 <!-- ATTENDANCE LOGS MANAGEMENT SECTION -->
-<div class="custom-table-card p-4 shadow-sm mb-4">
+<div class="custom-table-card p-3 p-md-4 shadow-sm mb-4">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <h3 class="h5 fw-bold text-navy mb-0">
             <i class="fa-solid fa-list-check me-2 text-warning"></i> Live Attendance Records Directory
@@ -69,21 +69,21 @@
 
     <!-- FILTERS ROW -->
     <div class="row g-3 align-items-center mb-4 p-3 bg-light rounded border">
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label fw-semibold fs-8 text-secondary">Filter by Date</label>
             <input type="date" id="attDateFilter" class="form-control form-control-sm" onchange="loadAttendanceRecords(1)">
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label fw-semibold fs-8 text-secondary">Filter by Subject</label>
             <select id="attSubjectFilter" class="form-select form-select-sm" onchange="loadAttendanceRecords(1)">
                 <option value="All">All Subjects / General</option>
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-3">
             <label class="form-label fw-semibold fs-8 text-secondary">Search Student</label>
             <input type="text" id="attSearchInput" class="form-control form-control-sm" placeholder="Reg No or Name..." oninput="debounceAttSearch()">
         </div>
-        <div class="col-md-2">
+        <div class="col-8 col-sm-4 col-md-2">
             <label class="form-label fw-semibold fs-8 text-secondary">Status</label>
             <select id="attStatusFilter" class="form-select form-select-sm" onchange="loadAttendanceRecords(1)">
                 <option value="All">All Statuses</option>
@@ -91,7 +91,7 @@
                 <option value="Absent">Absent Only</option>
             </select>
         </div>
-        <div class="col-md-1 text-end">
+        <div class="col-4 col-sm-2 col-md-1 text-end">
             <button class="btn btn-sm btn-outline-secondary w-100 mt-4" onclick="resetAttFilters()" title="Reset Filters">
                 <i class="fa-solid fa-rotate-left"></i>
             </button>

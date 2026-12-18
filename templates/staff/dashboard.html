@@ -42,7 +42,7 @@
 <div class="analytics-card mb-4">
     <div class="card-title-bar">
         <h3><i class="fa-solid fa-book-bookmark me-2 text-teal"></i> Subject Performance Visualizer</h3>
-        <div style="min-width: 280px;">
+        <div style="flex: 1 1 220px; max-width: 340px;">
             <select id="staffSubjectSelect" class="form-select fw-bold" onchange="onStaffSubjectChange()">
                 <option value="">Loading assigned subjects...</option>
             </select>
@@ -198,14 +198,16 @@
                                 <span class="small">{{ note.uploaded_at }}</span>
                             </td>
                             <td class="text-end">
-                                <a href="{{ url_for('download_note', note_id=note.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Download note file">
-                                    <i class="fa-solid fa-download me-1"></i> Download
-                                </a>
-                                <form method="POST" action="{{ url_for('staff.delete_note', note_id=note.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to permanently delete this note?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete note file">
-                                        <i class="fa-solid fa-trash-can me-1"></i> Delete
-                                    </button>
-                                </form>
+                                <div class="d-flex justify-content-end flex-wrap gap-1">
+                                    <a href="{{ url_for('download_note', note_id=note.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2" title="Download note file">
+                                        <i class="fa-solid fa-download me-1"></i> Download
+                                    </a>
+                                    <form method="POST" action="{{ url_for('staff.delete_note', note_id=note.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to permanently delete this note?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete note file">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}

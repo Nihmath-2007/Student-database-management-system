@@ -8,7 +8,7 @@
         <div class="page-subtitle">Real-time academic performance, live database management, and curriculum oversight</div>
     </div>
 
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center flex-wrap gap-2">
         <a href="{{ url_for('marks_upload.upload_page') }}" class="btn btn-campus-orange btn-sm shadow-sm fw-bold">
             <i class="fa-solid fa-file-arrow-up me-1"></i> Upload Marks Sheet
         </a>
@@ -17,7 +17,7 @@
 
 <!-- HOD KPI CARDS GRID -->
 <div class="row g-3 mb-4" id="kpiGrid">
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Total Students</span>
@@ -27,7 +27,7 @@
             <div class="kpi-subtext"><i class="fa-solid fa-building-columns me-1"></i> IT Department Enrolled</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Total Staff</span>
@@ -37,7 +37,7 @@
             <div class="kpi-subtext"><i class="fa-solid fa-book-open me-1"></i> Active Faculty Members</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Avg Attendance</span>
@@ -47,7 +47,7 @@
             <div class="kpi-subtext"><i class="fa-solid fa-chart-line me-1"></i> Dept Attendance Benchmark</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Avg Marks Score</span>
@@ -57,7 +57,7 @@
             <div class="kpi-subtext"><i class="fa-solid fa-arrow-trend-up me-1"></i> Overall Academic Average</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Students At Risk</span>
@@ -67,7 +67,7 @@
             <div class="kpi-subtext">Attendance &lt; 75% or Score &lt; 50%</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Below 75% Attendance</span>
@@ -77,7 +77,7 @@
             <div class="kpi-subtext">Requires Mandatory Warning</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Above 75% Attendance</span>
@@ -87,7 +87,7 @@
             <div class="kpi-subtext">Eligible for Examinations</div>
         </div>
     </div>
-    <div class="col-xl-3 col-md-6">
+    <div class="col-6 col-md-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-header">
                 <span class="kpi-title">Overall Pass Rate</span>
@@ -126,7 +126,7 @@
 <!-- CHARTS ROW 2: TOP PERFORMERS & AT-RISK STUDENTS -->
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
-        <div class="custom-table-card p-4">
+        <div class="custom-table-card p-3 p-md-4">
             <div class="card-title-bar">
                 <h3><i class="fa-solid fa-trophy me-2 text-gold"></i> Top Performing Students</h3>
                 <a href="{{ url_for('hod.students_page') }}" class="btn btn-sm btn-outline-dark fs-7">View All</a>
@@ -150,7 +150,7 @@
     </div>
 
     <div class="col-lg-6">
-        <div class="custom-table-card p-4">
+        <div class="custom-table-card p-3 p-md-4">
             <div class="card-title-bar d-flex justify-content-between align-items-center">
                 <h3><i class="fa-solid fa-triangle-exclamation me-2 text-coral"></i> At-Risk Students requiring Action</h3>
                 <a href="{{ url_for('hod.students_page') }}" class="btn btn-sm btn-outline-danger fs-7">Manage &amp; Filter All</a>
@@ -179,7 +179,7 @@
 <!-- ========================================================================= -->
 <div class="row g-4 mb-4" id="hodDashboardEditSection">
     <div class="col-12">
-        <div class="custom-table-card p-4">
+        <div class="custom-table-card p-3 p-md-4">
             <div class="card-title-bar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
                     <h3 class="mb-0">
@@ -187,7 +187,7 @@
                     </h3>
                     <div class="text-muted fs-8">Direct live administrative editing of students, faculty, subjects, internal marks &amp; attendance with instant zero-lag updates</div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary fs-7" onclick="refreshDashboardEditSection()" title="Reload edit details">
                         <i class="fa-solid fa-rotate me-1"></i> Refresh
                     </button>
@@ -328,13 +328,13 @@
 <!-- HOD ANNOUNCEMENT MANAGEMENT HUB -->
 <div class="row g-4 mb-4">
     <div class="col-12">
-        <div class="custom-table-card p-4">
+        <div class="custom-table-card p-3 p-md-4">
             <div class="card-title-bar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
                     <h3 class="mb-0"><i class="fa-solid fa-bullhorn me-2 text-orange"></i> HOD Department Announcement Hub</h3>
                     <div class="text-muted fs-8">Broadcast circulars, exam dates, deadlines, and reminders to staff & students</div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
                     <button type="button" class="btn btn-sm btn-outline-secondary fs-7" onclick="loadAdminAnnouncements()" title="Refresh announcements">
                         <i class="fa-solid fa-rotate me-1"></i> Refresh
                     </button>
@@ -373,7 +373,7 @@
 <!-- HOD GALLERY MANAGEMENT HUB -->
 <div class="row g-4 mb-4">
     <div class="col-12">
-        <div class="custom-table-card p-4">
+        <div class="custom-table-card p-3 p-md-4">
             <div class="card-title-bar d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
                     <h3 class="mb-0"><i class="fa-solid fa-camera-retro me-2 text-orange"></i> Department Event Photo Gallery</h3>

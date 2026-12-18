@@ -76,7 +76,7 @@
 </div>
 
 <!-- MARKS BREAKDOWN TABLE -->
-<div class="custom-table-card p-4 mb-4">
+<div class="custom-table-card p-3 p-md-4 mb-4">
     <h3 class="h5 fw-bold text-navy mb-3"><i class="fa-solid fa-file-lines me-2 text-maroon"></i> Subject Internal 1 Marks Breakdown</h3>
     <div class="table-responsive">
         <table class="table table-custom align-middle">
@@ -189,9 +189,9 @@
                         x: {
                             ticks: {
                                 autoSkip: false,
-                                maxRotation: 0,
+                                maxRotation: window.innerWidth < 768 ? 45 : 0,
                                 minRotation: 0,
-                                font: { weight: '600', size: 11 }
+                                font: { weight: '600', size: window.innerWidth < 576 ? 10 : 11 }
                             }
                         },
                         y: { min: 0, max: 100 }
@@ -206,8 +206,4 @@
 
     document.addEventListener('DOMContentLoaded', loadStaffStudentDetail);
 </script>
-<style>
-    .col-md-2-4 { flex: 0 0 auto; width: 20%; }
-    @media (max-width: 992px) { .col-md-2-4 { width: 50%; } }
-</style>
 {% endblock %}

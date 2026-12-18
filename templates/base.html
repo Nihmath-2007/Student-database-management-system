@@ -49,7 +49,7 @@
     <!-- 2. TOP HORIZONTAL UTILITY / IDENTITY STRIP -->
     <div class="msec-top-utility-bar">
         <div class="utility-left">
-            <button class="mobile-nav-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+            <button class="mobile-nav-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="portalSidebar">
                 <i class="fa-solid fa-bars"></i>
             </button>
             <div class="dept-title-text">
@@ -70,8 +70,15 @@
 
     <!-- 3. MAIN PORTAL WRAPPER (SIDEBAR ON LEFT, DASHBOARD ON RIGHT) -->
     <div class="portal-main-container">
+        <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
         <!-- LEFT SIDEBAR -->
-        <aside class="portal-left-sidebar" id="portalSidebar">
+        <aside class="portal-left-sidebar" id="portalSidebar" aria-label="Portal Navigation">
+            <div class="sidebar-mobile-header d-flex d-lg-none align-items-center justify-content-between pb-2 mb-1 border-bottom">
+                <span class="fw-bold text-navy fs-7 text-uppercase"><i class="fa-solid fa-compass text-orange me-2"></i>Portal Menu</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1" id="sidebarCloseBtn" aria-label="Close navigation">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
             <nav class="sidebar-nav">
                 <ul class="sidebar-menu-list">
                     {% if session.get('role') in ['hod', 'admin'] %}
@@ -526,6 +533,10 @@
             toast.style.transition = 'opacity 0.3s ease';
             toast.style.opacity = '0';
             setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+    </script>
+
     <script>
     // 15-minute client-side inactivity auto-logout tracker
     (function() {

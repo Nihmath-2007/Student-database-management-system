@@ -35,76 +35,6 @@
             color: #fff;
             text-align: center;
         }
-        .doc-section-card {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: var(--shadow-sm);
-            scroll-margin-top: 20px;
-        }
-        .doc-section-title {
-            color: var(--msec-navy);
-            font-weight: 800;
-            font-size: 1.1rem;
-            border-bottom: 2px solid #f1f5f9;
-            padding-bottom: 10px;
-            margin-bottom: 14px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .doc-section-num {
-            background: var(--msec-orange);
-            color: #fff;
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 3px 9px;
-            border-radius: 4px;
-        }
-        .screenshot-card {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-        .screenshot-card:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
-        }
-        .screenshot-thumb-wrap {
-            position: relative;
-            background: #0b1a30;
-            aspect-ratio: 16 / 10;
-            overflow: hidden;
-            cursor: pointer;
-        }
-        .screenshot-thumb-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: top center;
-            transition: transform 0.25s ease;
-        }
-        .screenshot-thumb-wrap:hover img {
-            transform: scale(1.03);
-        }
-        .arch-diagram-box {
-            background: #0b1a30;
-            color: #e2e8f0;
-            border-radius: 8px;
-            padding: 18px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.8rem;
-            overflow-x: auto;
-            line-height: 1.5;
-        }
     </style>
 </head>
 <body class="msec-portal-body">
@@ -122,7 +52,7 @@
     <!-- 2. TOP HORIZONTAL UTILITY STRIP -->
     <div class="msec-top-utility-bar">
         <div class="utility-left">
-            <button class="mobile-nav-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation">
+            <button class="mobile-nav-toggle d-lg-none" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="portalSidebar">
                 <i class="fa-solid fa-bars"></i>
             </button>
             <div class="dept-title-text">
@@ -143,14 +73,16 @@
 
     <!-- 3. MAIN PORTAL WRAPPER -->
     <div class="portal-main-container">
-        <aside class="portal-left-sidebar" id="portalSidebar">
+        <div class="sidebar-backdrop d-lg-none" id="sidebarBackdrop"></div>
+        <aside class="portal-left-sidebar" id="portalSidebar" aria-label="Recruiter Navigation Drawer">
+            <div class="sidebar-mobile-header d-flex d-lg-none align-items-center justify-content-between pb-2 mb-1 border-bottom">
+                <span class="fw-bold text-navy fs-7 text-uppercase"><i class="fa-solid fa-briefcase text-orange me-2"></i>Showcase Menu</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1" id="sidebarCloseBtn" aria-label="Close navigation">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
             <nav class="sidebar-nav" aria-label="Recruiter Navigation">
                 <ul class="sidebar-menu-list">
-                    <li>
-                        <a href="{{ url_for('recruiter.overview') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.overview' %}active{% endif %}">
-                            <i class="fa-solid fa-compass me-2"></i> OVERVIEW
-                        </a>
-                    </li>
                     <li>
                         <a href="{{ url_for('recruiter.dashboard') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.dashboard' %}active{% endif %}">
                             <i class="fa-solid fa-chart-pie me-2"></i> DASHBOARD
@@ -186,11 +118,6 @@
                             <i class="fa-solid fa-file-excel me-2 text-warning"></i> EXCEL DEMO
                         </a>
                     </li>
-                    <li>
-                        <a href="{{ url_for('recruiter.documentation') }}" class="sidebar-link-btn {% if request.endpoint == 'recruiter.documentation' %}active{% endif %}">
-                            <i class="fa-solid fa-book-open me-2"></i> DOCUMENTATION
-                        </a>
-                    </li>
                     <li class="pt-2 border-top mt-1">
                         <a href="{{ url_for('recruiter.exit_demo') }}" class="sidebar-link-btn" style="background-color: #1e293b;">
                             <i class="fa-solid fa-right-from-bracket me-2 text-orange"></i> MAIN LOGIN PAGE
@@ -212,16 +139,13 @@
                     <strong>Recruiter Showcase Mode (Read-Only Sandbox):</strong>
                     All students, faculty, marks, and attendance metrics below use an isolated <strong>fictional dataset</strong>. No production database records or credentials are accessible.
                 </div>
-                <a href="{{ url_for('recruiter.documentation') }}#screenshots" class="btn btn-sm btn-outline-navy fs-8 py-1 px-2">
-                    <i class="fa-solid fa-images me-1"></i> App Screenshots
-                </a>
             </div>
 
             <div class="breadcrumb-wrapper">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb breadcrumb-custom">
-                        <li class="breadcrumb-item"><a href="{{ url_for('recruiter.overview') }}"><i class="fa-solid fa-compass me-1"></i> Recruiter Showcase</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">{% block breadcrumb %}Overview{% endblock %}</li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('recruiter.dashboard') }}"><i class="fa-solid fa-compass me-1"></i> Recruiter Showcase</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{% block breadcrumb %}Dashboard{% endblock %}</li>
                     </ol>
                 </nav>
             </div>

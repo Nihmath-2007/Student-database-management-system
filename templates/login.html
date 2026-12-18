@@ -156,7 +156,7 @@
                     </label>
                     <div class="input-group">
                         <span class="input-group-text bg-light" id="inputGroupUserIcon"><i class="fa-solid fa-user text-muted"></i></span>
-                        <input type="text" class="form-control" id="username" name="username" placeholder="Register Number" required autofocus>
+                        <input type="text" class="form-control" id="username" name="username" value="911524205030" placeholder="Register Number" required autofocus>
                     </div>
                 </div>
 
@@ -167,11 +167,17 @@
                     </label>
                     <div class="input-group">
                         <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="ENTER PASSWORD" required>
+                        <input type="password" class="form-control" id="password" name="password" value="03032007" placeholder="ENTER PASSWORD" required>
                         <button class="btn btn-outline-secondary bg-light border-start-0" type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()" title="Toggle Password Visibility">
                             <i class="fa-solid fa-eye text-muted" id="togglePasswordIcon"></i>
                         </button>
                     </div>
+                </div>
+
+                <!-- STUDENT DEMO CREDENTIALS NOTICE (ONLY ON STUDENT TAB) -->
+                <div id="studentDemoHint" class="login-info-box text-primary mb-3 d-flex align-items-center justify-content-between flex-wrap gap-1">
+                    <span><i class="fa-solid fa-circle-info me-1"></i> <strong>Student Demo View:</strong> Pre-filled</span>
+                    <span class="font-monospace fw-bold">911524205030 / 03032007</span>
                 </div>
 
                 <button type="submit" class="btn btn-msec w-100 py-2 fs-6 mb-3 fw-bold" id="submitBtn">
@@ -191,7 +197,7 @@
                 <span>Explore as Recruiter</span>
             </a>
             <div class="text-center text-muted mt-2" style="font-size: 0.74rem;">
-                <i class="fa-solid fa-shield-halved text-orange me-1"></i> Instant read-only demo &amp; project documentation (no credentials required)
+                <i class="fa-solid fa-shield-halved text-orange me-1"></i> Instant read-only interactive demo (no credentials required)
             </div>
         </div>
     </div>
@@ -243,6 +249,9 @@
             }
         };
 
+        const STUDENT_DEMO_USER = '911524205030';
+        const STUDENT_DEMO_PASS = '03032007';
+
         function switchLoginRole(roleKey) {
             const cfg = ROLE_CONFIGS[roleKey] || ROLE_CONFIGS.student;
 
@@ -260,16 +269,29 @@
 
             // 4. Update Inputs and Labels
             document.getElementById('usernameLabel').innerHTML = `<span><i class="${cfg.userIcon} text-orange me-1" id="usernameIcon"></i> ${cfg.userLabel}</span><span class="role-badge-chip ${cfg.badgeClass}" id="roleBadge">${cfg.badgeText}</span>`;
-            document.getElementById('username').placeholder = cfg.userPlaceholder;
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const demoHint = document.getElementById('studentDemoHint');
 
+            usernameInput.placeholder = cfg.userPlaceholder;
             document.getElementById('passwordLabel').innerHTML = `<i class="${cfg.passIcon} text-orange me-1" id="passwordIcon"></i> ${cfg.passLabel}`;
-            document.getElementById('password').placeholder = cfg.passPlaceholder;
+            passwordInput.placeholder = cfg.passPlaceholder;
+
+            // Auto-fill demo credentials ONLY on Student portal view; clear them for Staff & HOD
+            if (roleKey === 'student') {
+                usernameInput.value = STUDENT_DEMO_USER;
+                passwordInput.value = STUDENT_DEMO_PASS;
+                if (demoHint) demoHint.classList.remove('d-none');
+            } else {
+                if (usernameInput.value === STUDENT_DEMO_USER) usernameInput.value = '';
+                if (passwordInput.value === STUDENT_DEMO_PASS) passwordInput.value = '';
+                if (demoHint) demoHint.classList.add('d-none');
+            }
 
             // 5. Update Submit Button
             document.getElementById('submitBtn').innerHTML = `<i class="fa-solid fa-right-to-bracket me-2"></i> ${cfg.btnText}`;
 
             // Focus username field
-            const usernameInput = document.getElementById('username');
             if (usernameInput && document.activeElement !== usernameInput) {
                 usernameInput.focus();
             }

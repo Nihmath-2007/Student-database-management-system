@@ -182,6 +182,7 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
 }
 
 .mobile-nav-toggle {
@@ -212,7 +213,8 @@ body {
 .utility-right {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .user-pill-badge {
@@ -222,11 +224,16 @@ body {
     color: #ffffff;
     font-size: 0.88rem;
     font-weight: 600;
+    min-width: 0;
 }
 
 .user-display-name {
     color: #ffffff;
     font-weight: 700;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .badge-role-tag {
@@ -245,12 +252,14 @@ body {
     color: #ffffff !important;
     font-weight: 800;
     font-size: 0.8rem;
-    padding: 6px 16px;
+    padding: 7px 14px;
     border-radius: 4px;
     text-decoration: none;
     letter-spacing: 0.5px;
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.2s ease;
     box-shadow: 0 2px 6px rgba(242, 88, 34, 0.35);
 }
@@ -372,6 +381,7 @@ body {
     padding: 0;
     margin: 0 0 8px 0;
     font-size: 0.85rem;
+    flex-wrap: wrap;
 }
 
 .breadcrumb-custom .breadcrumb-item + .breadcrumb-item::before {
@@ -397,6 +407,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-bottom: 24px;
 }
 
@@ -564,6 +576,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     margin-bottom: 20px;
     padding-bottom: 12px;
     border-bottom: 2px solid #f1f5f9;
@@ -589,6 +603,7 @@ body {
 
 .table-responsive {
     margin: 0;
+    -webkit-overflow-scrolling: touch;
 }
 
 .table-custom {
@@ -781,28 +796,87 @@ body {
     padding: 30px;
 }
 
+/* --- 5-COLUMN KPI GRID HELPER (PROFILE & DETAIL PAGES) --- */
+.col-md-2-4 {
+    flex: 0 0 auto;
+    width: 20%;
+}
+
+@media (max-width: 1199.98px) {
+    .col-md-2-4 {
+        width: 33.3333%;
+    }
+}
+
+/* --- MOBILE SIDEBAR BACKDROP --- */
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 19, 34, 0.55);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1040;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.sidebar-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+body.sidebar-open {
+    overflow: hidden;
+}
+
 /* --- RESPONSIVE MEDIA QUERIES FOR TABLETS AND MOBILES --- */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .portal-left-sidebar {
+        width: 220px;
+        min-width: 220px;
+        padding: 14px 10px;
+    }
+
+    .portal-right-content {
+        padding: 20px 20px 32px 20px;
+    }
+}
+
 @media (max-width: 991.98px) {
     .portal-main-container {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
+    /* Slide-in Off-Canvas Navigation Drawer for Tablet & Mobile */
     .portal-left-sidebar {
-        width: 100%;
-        min-width: 100%;
-        border-right: none;
-        border-bottom: 2px solid var(--msec-orange);
-        display: none;
-        padding: 14px;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: min(290px, 84vw);
+        min-width: 0;
+        border-right: 3px solid var(--msec-orange);
+        border-bottom: none;
+        padding: 16px 14px 24px;
+        box-shadow: 12px 0 32px rgba(7, 19, 34, 0.25);
         background-color: #ffffff;
-        z-index: 1010;
+        z-index: 1050;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+        visibility: hidden;
     }
 
     .portal-left-sidebar.show {
-        display: flex !important;
-        animation: fadeIn 0.2s ease-in-out;
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar-link-btn {
+        min-height: 44px;
     }
 
     .sidebar-link-btn:hover {
@@ -811,6 +885,7 @@ body {
 
     .portal-right-content {
         padding: 18px 16px 30px 16px;
+        width: 100%;
     }
 
     .msec-top-utility-bar {
@@ -828,13 +903,21 @@ body {
     .page-title {
         font-size: 1.3rem;
     }
+
+    .col-md-2-4 {
+        width: 50%;
+    }
+
+    .doc-section-card {
+        padding: 18px;
+    }
 }
 
 @media (max-width: 768px) {
-
     .msec-top-utility-bar {
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+        padding: 10px 12px;
     }
 
     .utility-left {
@@ -847,10 +930,16 @@ body {
         justify-content: space-between;
         border-top: 1px solid rgba(255, 255, 255, 0.15);
         padding-top: 8px;
+        gap: 8px;
     }
 
     .user-pill-badge {
         font-size: 0.8rem;
+        flex: 1 1 auto;
+    }
+
+    .user-display-name {
+        max-width: 150px;
     }
 
     .student-hero-name {
@@ -865,6 +954,29 @@ body {
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .profile-header-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 16px;
+        gap: 14px !important;
+    }
+
+    .profile-header-card .d-flex.flex-wrap {
+        justify-content: center;
+    }
+
+    .profile-avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+    }
+
+    .profile-info h2 {
+        font-size: 1.25rem;
     }
 
     .kpi-card {
@@ -877,8 +989,45 @@ body {
 
     .analytics-card {
         padding: 16px;
+        margin-bottom: 18px;
     }
 
+    .custom-table-card.p-4,
+    .analytics-card.p-4 {
+        padding: 16px !important;
+    }
+
+    .card-title-bar {
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+    }
+
+    .card-title-bar h3 {
+        font-size: 0.96rem;
+    }
+
+    .table-custom th,
+    .table-custom td {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+    }
+
+    /* Filter button groups & nav pills wrap cleanly on mobile/tablet */
+    .btn-group {
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .btn-group > .btn {
+        border-radius: 6px !important;
+    }
+
+    .nav-pills .nav-link {
+        font-size: 0.82rem;
+        padding: 8px 12px !important;
+    }
+
+    /* Responsive GPA Calculator Table (3 columns: Subject, Credits, Grade) */
     .responsive-calc-table table,
     .responsive-calc-table thead,
     .responsive-calc-table tbody,
@@ -897,51 +1046,181 @@ body {
         border-radius: 8px;
         margin-bottom: 12px;
         background-color: #ffffff;
-        padding: 10px;
+        padding: 10px 12px;
+        box-shadow: var(--shadow-sm);
     }
     .responsive-calc-table td {
         border: none;
         border-bottom: 1px solid #f1f5f9;
         position: relative;
-        padding-left: 50% !important;
-        text-align: right !important;
+        padding: 8px 4px 8px 4px !important;
+        text-align: left !important;
     }
     .responsive-calc-table td:last-child {
         border-bottom: 0;
+        padding-bottom: 2px !important;
     }
     .responsive-calc-table td:before {
-        position: absolute;
-        left: 10px;
-        width: 45%;
-        padding-right: 10px;
-        white-space: nowrap;
+        display: block;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
         font-weight: 700;
-        color: var(--msec-navy);
+        color: var(--text-muted);
+        margin-bottom: 4px;
         text-align: left;
     }
     #gpaTable td:nth-of-type(1):before { content: "Subject"; }
     #gpaTable td:nth-of-type(2):before { content: "Course Credits"; }
-    #gpaTable td:nth-of-type(3):before { content: "Status"; }
-    #gpaTable td:nth-of-type(4):before { content: "Grade"; }
-    #gpaTable td:nth-of-type(5):before { content: "Counted Credit"; }
-    #gpaTable td:nth-of-type(6):before { content: "Grade Point"; }
-    #gpaTable td:nth-of-type(7):before { content: "Credit Point"; }
-    #gpaTable td:nth-of-type(8):before { content: "Action"; }
+    #gpaTable td:nth-of-type(3):before { content: "Select Grade"; }
+    #gpaTable .course-credit-input {
+        margin: 0 !important;
+        max-width: 120px !important;
+    }
+    #gpaTable .btn-group {
+        justify-content: flex-start !important;
+    }
+    #gpaTable .btn-group label.btn {
+        min-width: 42px;
+        padding: 6px 10px !important;
+    }
 }
 
 @media (max-width: 576px) {
-
     .dept-title-text {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         letter-spacing: 0.2px;
+        line-height: 1.25;
+    }
+
+    .user-display-name {
+        max-width: 110px;
+    }
+
+    .btn-campus-exit {
+        padding: 6px 10px;
+        font-size: 0.74rem;
     }
 
     .portal-right-content {
-        padding: 14px 10px 24px 10px;
+        padding: 12px 10px 24px 10px;
     }
 
     .student-hero-name {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
+    }
+
+    .col-md-2-4 {
+        width: 50%;
+    }
+
+    /* Compact horizontal KPI cards (queries pages) on narrow phones */
+    .kpi-card:has(> .kpi-icon-box) {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+    .kpi-card:has(> .kpi-icon-box) > div:last-child {
+        min-width: 0;
+    }
+    .kpi-card:has(> .kpi-icon-box) .kpi-icon-box {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+    .kpi-card:has(> .kpi-icon-box) .kpi-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+    }
+    .kpi-card:has(> .kpi-icon-box) .kpi-value {
+        font-size: 1.35rem;
+    }
+
+    /* Notification bar mobile refinements */
+    .notification-bar-header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .notification-alert-card {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+    }
+    .badge-expiry {
+        margin-left: 0;
+    }
+    .notif-card-actions {
+        margin-left: auto;
+    }
+    .notif-toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: center;
+    }
+
+    /* Gallery responsive grid on mobile */
+    .gallery-photo-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+    }
+    .gallery-card-img-link {
+        height: 145px;
+    }
+    .gallery-lightbox-overlay {
+        padding: 10px;
+    }
+    .gallery-lightbox-caption {
+        padding: 14px 16px;
+    }
+
+    /* Login card on mobile */
+    .login-body {
+        padding: 12px;
+    }
+    .login-card-header {
+        padding: 16px 14px;
+    }
+    .login-card-body {
+        padding: 20px 16px;
+    }
+    .role-nav-pill {
+        font-size: 0.78rem;
+        padding: 8px 4px;
+        gap: 4px;
+    }
+
+    /* Modals on mobile */
+    .modal-body.p-4 {
+        padding: 16px !important;
+    }
+    .modal-header.px-4,
+    .modal-footer.px-4 {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .table-custom th,
+    .table-custom td {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    .recruiter-demo-ribbon {
+        padding: 10px 12px;
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 390px) {
+    .col-md-2-4 {
+        width: 100%;
     }
 }
 
@@ -1247,7 +1526,6 @@ body {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
     transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative;
-    max-height: 250px;
 }
 
 .notification-alert-card.dismissing {
@@ -1552,6 +1830,13 @@ body {
     background: var(--msec-orange);
 }
 
+@media (hover: none) {
+    .gallery-card-zoom-badge {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+}
+
 .gallery-card-content {
     padding: 14px 16px 16px;
     display: flex;
@@ -1747,13 +2032,13 @@ body {
 }
 
 .hod-gallery-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 14px;
 }
 
 .hod-gallery-thumb-card {
-    width: 150px;
+    width: 100%;
     background: #ffffff;
     border: 1px solid var(--border-color);
     border-radius: 10px;
@@ -1771,16 +2056,16 @@ body {
 }
 
 .hod-thumb-img-wrapper {
-    width: 150px;
-    height: 150px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     position: relative;
     overflow: hidden;
     background: #e2e8f0;
 }
 
 .hod-gallery-thumb {
-    width: 150px;
-    height: 150px;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
     transition: transform 0.25s ease;
@@ -1912,22 +2197,25 @@ body {
     border-radius: 6px;
 }
 
-/* --- KPI Summary Metric Cards --- */
-.kpi-card {
+/* --- Horizontal Icon-Box KPI Cards (Mark Correction Queries pages) --- */
+.kpi-card:has(> .kpi-icon-box) {
     background: #ffffff;
     border-radius: 12px;
     border: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-color);
     padding: 20px 22px;
     box-shadow: var(--shadow-sm);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     display: flex;
+    flex-direction: row;
     align-items: center;
+    justify-content: flex-start;
     gap: 16px;
     position: relative;
     overflow: hidden;
 }
 
-.kpi-card:hover {
+.kpi-card:has(> .kpi-icon-box):hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
